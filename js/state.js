@@ -3,57 +3,111 @@
 // and once they are all unlocked, this many jackpots opens the next catalog
 export const LV = [
   { name:'Corner Store', jackpots:1 },
+  { name:'Laundromat', jackpots:1 },
   { name:'Gas Station', jackpots:2 },
+  { name:'All Night Diner', jackpots:2 },
   { name:'Truck Stop', jackpots:2 },
-  { name:'Bowling Alley', jackpots:3 },
+  { name:'Bowling Alley', jackpots:2 },
+  { name:'Racetrack', jackpots:3 },
   { name:'Old West', jackpots:3 },
-  { name:'Boardwalk', jackpots:4 },
-  { name:'Treasure Isle', jackpots:5 },
-  { name:'Launch Pad', jackpots:6 },
-  { name:'Deep Space', jackpots:7 },
+  { name:'Carnival', jackpots:3 },
+  { name:'Boardwalk', jackpots:3 },
+  { name:'Back Room', jackpots:4 },
+  { name:'Treasure Isle', jackpots:4 },
+  { name:'Sunken City', jackpots:4 },
+  { name:'Launch Pad', jackpots:5 },
+  { name:'Deep Space', jackpots:5 },
   { name:'The Vault', jackpots:0 },
 ];
 export const TICKETS = [
   { id:"penny", name:"Penny Pincher", lv:0, mode:"match6", bg:["#c9622f","#8f3414"], ink:"#fff3d6", pop:"#ffd21f", font:"Luckiest Guy", icon:"penny", tag:"Match 3 to win", foil:"#c9ced6" },
   { id:"tictac", name:"Tic Tac Dough", lv:0, mode:"tictac", bg:["#ff8fb1","#d43f74"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"pizza", tag:"Three X in a line wins the prize", foil:"#dfe3ea" },
   { id:"fruit", name:"Fruit Salad", lv:0, mode:"rows", bg:["#7ed957","#2c8a3a"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"cherry", tag:"Match a whole row to win it", foil:"#cfe0d2" },
-  { id:"sevens", name:"Lucky 7s", lv:1, mode:"sevens", bg:["#e5202e","#8a0717"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"seven", tag:"Every 7 wins. 77 pays double", foil:"#d5d9e2" },
-  { id:"dice", name:"Snake Eyes", lv:1, mode:"dice", bg:["#f4f0e6","#c9bfa6"], ink:"#1a1220", pop:"#e5202e", font:"Bungee", icon:"die", tag:"Roll a 7 or an 11 to win", foil:"#aeb6c4" },
-  { id:"bingo", name:"Bingo Night", lv:1, mode:"bingo", bg:["#5a6bff","#2a2f9e"], ink:"#ffffff", pop:"#ffd21f", font:"Luckiest Guy", icon:"ball", tag:"Four in a line wins", foil:"#c4ccf0" },
-  { id:"cherry", name:"Cherry Bomb", lv:2, mode:"bomb", bg:["#2b2b33","#0d0d12"], ink:"#ff5a6a", pop:"#ffffff", font:"Bungee", icon:"bomb", tag:"Dodge 3 bombs. Redeem any time", foil:"#b9bdc9" },
-  { id:"poker", name:"Poker Face", lv:2, mode:"poker", bg:["#0f7a4a","#06402a"], ink:"#ffffff", pop:"#ffd21f", font:"Rye", icon:"spade", tag:"Make a pair or better", foil:"#a9c9b6" },
-  { id:"party", name:"Pizza Party", lv:2, mode:"collect", bg:["#ff7a2f","#b8340f"], ink:"#fff6de", pop:"#ffe14a", font:"Luckiest Guy", icon:"pizza", tag:"Find 3 or more slices", foil:"#e6d2b8" },
-  { id:"cow", name:"Cash Cow", lv:3, mode:"find", bg:["#4fc3f7","#1f7fc2"], ink:"#ffffff", pop:"#ffef5e", font:"Luckiest Guy", icon:"cow", tag:"Every cow pays its prize", foil:"#dfe3ea" },
-  { id:"word", name:"Spell It Out", lv:3, mode:"word", bg:["#ffcf3a","#e08a00"], ink:"#5b2400", pop:"#c4161c", font:"Bungee", icon:"star", tag:"Finish a word to win it", foil:"#d9dde6" },
-  { id:"beat", name:"Beat the House", lv:3, mode:"beat", bg:["#7a1630","#36060f"], ink:"#ffe9c9", pop:"#ffc62e", font:"Rye", icon:"crown", tag:"Your card beats theirs, you win", foil:"#c9a9a9" },
-  { id:"gold", name:"Gold Rush", lv:4, mode:"key", bg:["#b9761b","#5f3407"], ink:"#fff0bf", pop:"#ffd447", font:"Rye", icon:"nugget", tag:"Match a winning number", foil:"#d8b560" },
-  { id:"hit21", name:"Hit Me 21", lv:4, mode:"hit21", bg:["#1f3f8f","#0b1a46"], ink:"#ffffff", pop:"#ff5a6a", font:"Bungee", icon:"spade", tag:"Get close to 21. Do not bust", foil:"#aebbe0" },
-  { id:"haunt", name:"Haunted Cash", lv:4, mode:"pick", bg:["#5b2f8f","#1c0a38"], ink:"#d9ffb0", pop:"#9dff2e", font:"Luckiest Guy", icon:"ghost", tag:"You only get 3 picks", foil:"#8f86a8" },
-  { id:"shark", name:"Loan Shark", lv:5, mode:"mult", bg:["#0f8b8d","#063b4a"], ink:"#e9fffb", pop:"#ff6b5e", font:"Bungee", icon:"shark", tag:"Match 3, then multiply it", foil:"#b8d3d6" },
-  { id:"temple", name:"Temple Climb", lv:5, mode:"climb", bg:["#d98a3d","#7a3a12"], ink:"#fff3d6", pop:"#3dffb0", font:"Rye", icon:"temple", tag:"Climb up. One trap in every row", foil:"#cbb08c" },
-  { id:"neon", name:"Neon Nights", lv:5, mode:"match9", bg:["#1a1040","#05030f"], ink:"#ff4fc0", pop:"#4ff0ff", font:"Monoton", icon:"star", tag:"Match 3 of 9", foil:"#6a5a9a" },
-  { id:"dragon", name:"Dragon's Hoard", lv:6, mode:"find", bg:["#c4161c","#4b0508"], ink:"#ffe9a8", pop:"#ffc62e", font:"Rye", icon:"dragon", tag:"Every dragon pays its prize", foil:"#d9a63a" },
-  { id:"tide", name:"High Tide", lv:6, mode:"rows", bg:["#2fb6c9","#0b4f7a"], ink:"#ffffff", pop:"#ffe27a", font:"Luckiest Guy", icon:"fish", tag:"Match a whole row to win it", foil:"#b5dbe0" },
-  { id:"royal", name:"Royal Flush", lv:6, mode:"poker", bg:["#3a1a6e","#160634"], ink:"#ffe9a8", pop:"#ffc62e", font:"Rye", icon:"crown", tag:"Make a pair or better", foil:"#b9a0d9" },
-  { id:"moon", name:"Moon Money", lv:7, mode:"key", bg:["#d9dce6","#7f8799"], ink:"#1b2030", pop:"#ff4d2e", font:"Bungee", icon:"moon", tag:"Match a winning number", foil:"#8f97ab" },
-  { id:"fuel", name:"Rocket Fuel", lv:7, mode:"climb", bg:["#ff5a1f","#7a1005"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"rocket", tag:"Climb up. One trap in every row", foil:"#d6b0a0" },
-  { id:"vault", name:"Diamond Vault", lv:7, mode:"collect", bg:["#34414f","#10161d"], ink:"#d6faff", pop:"#35d0ff", font:"Bungee", icon:"gem", tag:"Find 3 or more diamonds", foil:"#9fb0bd" },
-  { id:"hole", name:"Black Hole", lv:8, mode:"mult", bg:["#16121f","#000000"], ink:"#ffffff", pop:"#ff8a1f", font:"Monoton", icon:"planet", tag:"Match 3, then multiply it", foil:"#5a5470" },
-  { id:"alien", name:"Alien 7s", lv:8, mode:"sevens", bg:["#123a1c","#020d05"], ink:"#9dff2e", pop:"#ffffff", font:"Monoton", icon:"alien", tag:"Every 7 wins. 77 pays double", foil:"#5f8f6a" },
-  { id:"inf", name:"Infinity Bingo", lv:9, mode:"bingo", bg:["#ff3f8f","#6a0a5a"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"ball", tag:"Four in a line wins", foil:"#e0b0d0" },
-  { id:"last", name:"The Last Ticket", lv:9, mode:"mult", bg:["#ffffff","#dcdcdc"], ink:"#111111", pop:"#e5202e", font:"Bungee", icon:"crown", tag:"There is nothing after this one", foil:"#f0c93f" },
-  { id:"devil", name:"Devil's Deal", lv:2, mode:"curse", bg:["#8f0f1a","#1a0206"], ink:"#ffd9c9", pop:"#ff6a1f", font:"Rye", icon:"skull", tag:"Match 3. Red ones cost you", foil:"#8f6a6a", pay:3, risky:true },
-  { id:"iou", name:"I O U", lv:4, mode:"debt", bg:["#e8e2d0","#a89c7c"], ink:"#7a1015", pop:"#7a1015", font:"Rye", icon:"cash", tag:"Red boxes subtract. Add it up", foil:"#8d93a0", pay:3, risky:true },
-  { id:"pharaoh", name:"Pharaoh's Curse", lv:6, mode:"curse", bg:["#d9a63a","#3a1f05"], ink:"#1a1220", pop:"#3dffb0", font:"Rye", icon:"temple", tag:"Match 3. Red ones cost you", foil:"#a88a4a", pay:4, risky:true },
-  { id:"cosmic", name:"Cosmic Debt", lv:8, mode:"debt", bg:["#5a0f6e","#0a0214"], ink:"#ffffff", pop:"#ff4f6a", font:"Bungee", icon:"planet", tag:"Red boxes subtract. Add it up", foil:"#5f4a7a", pay:5, risky:true },
+  { id:"sevens", name:"Lucky 7s", lv:2, mode:"sevens", bg:["#e5202e","#8a0717"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"seven", tag:"Every 7 wins. 77 pays double", foil:"#d5d9e2" },
+  { id:"dice", name:"Snake Eyes", lv:2, mode:"dice", bg:["#f4f0e6","#c9bfa6"], ink:"#1a1220", pop:"#e5202e", font:"Bungee", icon:"die", tag:"Roll a 7 or an 11 to win", foil:"#aeb6c4" },
+  { id:"bingo", name:"Bingo Night", lv:2, mode:"bingo", bg:["#5a6bff","#2a2f9e"], ink:"#ffffff", pop:"#ffd21f", font:"Luckiest Guy", icon:"ball", tag:"Four in a line wins", foil:"#c4ccf0" },
+  { id:"cherry", name:"Cherry Bomb", lv:4, mode:"bomb", bg:["#2b2b33","#0d0d12"], ink:"#ff5a6a", pop:"#ffffff", font:"Bungee", icon:"bomb", tag:"Dodge 3 bombs. Redeem any time", foil:"#b9bdc9" },
+  { id:"poker", name:"Poker Face", lv:4, mode:"poker", bg:["#0f7a4a","#06402a"], ink:"#ffffff", pop:"#ffd21f", font:"Rye", icon:"spade", tag:"Make a pair or better", foil:"#a9c9b6" },
+  { id:"party", name:"Pizza Party", lv:4, mode:"collect", bg:["#ff7a2f","#b8340f"], ink:"#fff6de", pop:"#ffe14a", font:"Luckiest Guy", icon:"pizza", tag:"Find 3 or more slices", foil:"#e6d2b8" },
+  { id:"cow", name:"Cash Cow", lv:5, mode:"find", bg:["#4fc3f7","#1f7fc2"], ink:"#ffffff", pop:"#ffef5e", font:"Luckiest Guy", icon:"cow", tag:"Every cow pays its prize", foil:"#dfe3ea" },
+  { id:"word", name:"Spell It Out", lv:5, mode:"word", bg:["#ffcf3a","#e08a00"], ink:"#5b2400", pop:"#c4161c", font:"Bungee", icon:"star", tag:"Finish a word to win it", foil:"#d9dde6" },
+  { id:"beat", name:"Beat the House", lv:5, mode:"beat", bg:["#7a1630","#36060f"], ink:"#ffe9c9", pop:"#ffc62e", font:"Rye", icon:"crown", tag:"Your card beats theirs, you win", foil:"#c9a9a9" },
+  { id:"gold", name:"Gold Rush", lv:7, mode:"key", bg:["#b9761b","#5f3407"], ink:"#fff0bf", pop:"#ffd447", font:"Rye", icon:"nugget", tag:"Match a winning number", foil:"#d8b560" },
+  { id:"hit21", name:"Hit Me 21", lv:7, mode:"hit21", bg:["#1f3f8f","#0b1a46"], ink:"#ffffff", pop:"#ff5a6a", font:"Bungee", icon:"spade", tag:"Get close to 21. Do not bust", foil:"#aebbe0" },
+  { id:"haunt", name:"Haunted Cash", lv:7, mode:"pick", bg:["#5b2f8f","#1c0a38"], ink:"#d9ffb0", pop:"#9dff2e", font:"Luckiest Guy", icon:"ghost", tag:"You only get 3 picks", foil:"#8f86a8" },
+  { id:"shark", name:"Loan Shark", lv:9, mode:"mult", bg:["#0f8b8d","#063b4a"], ink:"#e9fffb", pop:"#ff6b5e", font:"Bungee", icon:"shark", tag:"Match 3, then multiply it", foil:"#b8d3d6" },
+  { id:"temple", name:"Temple Climb", lv:9, mode:"climb", bg:["#d98a3d","#7a3a12"], ink:"#fff3d6", pop:"#3dffb0", font:"Rye", icon:"temple", tag:"Climb up. One trap in every row", foil:"#cbb08c" },
+  { id:"neon", name:"Neon Nights", lv:9, mode:"match9", bg:["#1a1040","#05030f"], ink:"#ff4fc0", pop:"#4ff0ff", font:"Monoton", icon:"star", tag:"Match 3 of 9", foil:"#6a5a9a" },
+  { id:"dragon", name:"Dragon's Hoard", lv:11, mode:"find", bg:["#c4161c","#4b0508"], ink:"#ffe9a8", pop:"#ffc62e", font:"Rye", icon:"dragon", tag:"Every dragon pays its prize", foil:"#d9a63a" },
+  { id:"tide", name:"High Tide", lv:11, mode:"rows", bg:["#2fb6c9","#0b4f7a"], ink:"#ffffff", pop:"#ffe27a", font:"Luckiest Guy", icon:"fish", tag:"Match a whole row to win it", foil:"#b5dbe0" },
+  { id:"royal", name:"Royal Flush", lv:11, mode:"poker", bg:["#3a1a6e","#160634"], ink:"#ffe9a8", pop:"#ffc62e", font:"Rye", icon:"crown", tag:"Make a pair or better", foil:"#b9a0d9" },
+  { id:"moon", name:"Moon Money", lv:13, mode:"key", bg:["#d9dce6","#7f8799"], ink:"#1b2030", pop:"#ff4d2e", font:"Bungee", icon:"moon", tag:"Match a winning number", foil:"#8f97ab" },
+  { id:"fuel", name:"Rocket Fuel", lv:13, mode:"climb", bg:["#ff5a1f","#7a1005"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"rocket", tag:"Climb up. One trap in every row", foil:"#d6b0a0" },
+  { id:"vault", name:"Diamond Vault", lv:13, mode:"collect", bg:["#34414f","#10161d"], ink:"#d6faff", pop:"#35d0ff", font:"Bungee", icon:"gem", tag:"Find 3 or more diamonds", foil:"#9fb0bd" },
+  { id:"hole", name:"Black Hole", lv:14, mode:"mult", bg:["#16121f","#000000"], ink:"#ffffff", pop:"#ff8a1f", font:"Monoton", icon:"planet", tag:"Match 3, then multiply it", foil:"#5a5470" },
+  { id:"alien", name:"Alien 7s", lv:14, mode:"sevens", bg:["#123a1c","#020d05"], ink:"#9dff2e", pop:"#ffffff", font:"Monoton", icon:"alien", tag:"Every 7 wins. 77 pays double", foil:"#5f8f6a" },
+  { id:"inf", name:"Infinity Bingo", lv:15, mode:"bingo", bg:["#ff3f8f","#6a0a5a"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"ball", tag:"Four in a line wins", foil:"#e0b0d0" },
+  { id:"last", name:"The Last Ticket", lv:15, mode:"mult", bg:["#ffffff","#dcdcdc"], ink:"#111111", pop:"#e5202e", font:"Bungee", icon:"crown", tag:"There is nothing after this one", foil:"#f0c93f" },
+  { id:"devil", name:"Devil's Deal", lv:4, mode:"curse", bg:["#8f0f1a","#1a0206"], ink:"#ffd9c9", pop:"#ff6a1f", font:"Rye", icon:"skull", tag:"Match 3. Red ones cost you", foil:"#8f6a6a", pay:3, risky:true },
+  { id:"iou", name:"I O U", lv:7, mode:"debt", bg:["#e8e2d0","#a89c7c"], ink:"#7a1015", pop:"#7a1015", font:"Rye", icon:"cash", tag:"Red boxes subtract. Add it up", foil:"#8d93a0", pay:3, risky:true },
+  { id:"pharaoh", name:"Pharaoh's Curse", lv:11, mode:"curse", bg:["#d9a63a","#3a1f05"], ink:"#1a1220", pop:"#3dffb0", font:"Rye", icon:"temple", tag:"Match 3. Red ones cost you", foil:"#a88a4a", pay:4, risky:true },
+  { id:"cosmic", name:"Cosmic Debt", lv:14, mode:"debt", bg:["#5a0f6e","#0a0214"], ink:"#ffffff", pop:"#ff4f6a", font:"Bungee", icon:"planet", tag:"Red boxes subtract. Add it up", foil:"#5f4a7a", pay:5, risky:true },
+  { id:"gum", name:"Gumball Drop", lv:0, mode:"collect", bg:["#ff5aa0","#b3125f"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"ball", tag:"Find 3 or more gumballs", foil:"#e6c6d8" },
+  { id:"socks", name:"Lost Socks", lv:1, mode:"find", bg:["#8fd3ff","#3f7fc9"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"sock", tag:"Every sock pays its prize", foil:"#d8e4ee" },
+  { id:"quarters", name:"Quarter Load", lv:1, mode:"sum", bg:["#e9edf3","#8a95a8"], ink:"#1a2430", pop:"#1f63c9", font:"Bungee", icon:"penny", tag:"Your total beats theirs, you win", foil:"#c3cad6" },
+  { id:"spin", name:"Spin Cycle", lv:1, mode:"match9", bg:["#33c7c0","#0c6f7a"], ink:"#ffffff", pop:"#fff27a", font:"Bungee", icon:"wheel", tag:"Match 3 of 9", foil:"#c9e2e2" },
+  { id:"lint", name:"Lint Trap", lv:1, mode:"climb", bg:["#b7a9d6","#5f4c8f"], ink:"#ffffff", pop:"#ffe14a", font:"Luckiest Guy", icon:"sock", tag:"Climb up. One trap in every row", foil:"#cfc8de" },
+  { id:"tank", name:"Full Tank", lv:2, mode:"streak", bg:["#ff8a1f","#a83208"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"fire", tag:"Flames from the bottom up", foil:"#d8c4b4" },
+  { id:"eggs", name:"Sunny Side", lv:3, mode:"match6", bg:["#ffd84a","#e09400"], ink:"#5b2c00", pop:"#d3122a", font:"Luckiest Guy", icon:"egg", tag:"Match 3 to win", foil:"#e6dfc9" },
+  { id:"coffee", name:"Bottomless Cup", lv:3, mode:"streak", bg:["#8a5a3a","#3a1f10"], ink:"#fff3d6", pop:"#ffcf6a", font:"Rye", icon:"mug", tag:"Cups from the bottom up", foil:"#cbb8a6" },
+  { id:"pie", name:"Slice Of Pie", lv:3, mode:"rows", bg:["#ff9ab0","#c23a5e"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"pizza", tag:"Match a whole row to win it", foil:"#e8cdd4" },
+  { id:"dash", name:"Dine And Dash", lv:3, mode:"pick", bg:["#2fae8f","#0b5a48"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"cash", tag:"You only get 3 picks", foil:"#bcd8cf" },
+  { id:"strike", name:"Strike Zone", lv:5, mode:"tictac", bg:["#e5202e","#5a0a3a"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"pin", tag:"Three X in a line wins the prize", foil:"#d8c0cc" },
+  { id:"derby", name:"Dead Heat", lv:6, mode:"race", bg:["#3aa655","#145a2a"], ink:"#ffffff", pop:"#ffe14a", font:"Rye", icon:"horse", tag:"Your horse 4 times wins", foil:"#c4d8c8" },
+  { id:"photo", name:"Photo Finish", lv:6, mode:"sum", bg:["#2b3a5c","#0f1629"], ink:"#ffffff", pop:"#ffcf3a", font:"Bungee", icon:"star", tag:"Your total beats theirs, you win", foil:"#aab6cc" },
+  { id:"trifecta", name:"Trifecta", lv:6, mode:"code", bg:["#b3282d","#4f0a10"], ink:"#fff0d0", pop:"#ffcf3a", font:"Rye", icon:"crown", tag:"Match a printed code to win", foil:"#d6b8b0" },
+  { id:"longshot", name:"Long Shot", lv:6, mode:"match9", bg:["#5b2f8f","#1f0a3d"], ink:"#ffffff", pop:"#9dff2e", font:"Bungee", icon:"horse", tag:"Match 3 of 9", foil:"#b7a6cf" },
+  { id:"balloon", name:"Pop Goes It", lv:8, mode:"bomb", bg:["#ff6fb0","#7a2fd0"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"balloon", tag:"Dodge 3 bombs. Redeem any time", foil:"#e0c4e4" },
+  { id:"duck", name:"Lucky Duck", lv:8, mode:"find", bg:["#3fb8f0","#1464b0"], ink:"#ffffff", pop:"#ffe14a", font:"Luckiest Guy", icon:"duck", tag:"Every duck pays its prize", foil:"#c6def0" },
+  { id:"striker", name:"High Striker", lv:8, mode:"streak", bg:["#e5202e","#8a1220"], ink:"#ffffff", pop:"#ffe14a", font:"Rye", icon:"bell", tag:"Bells from the bottom up", foil:"#dcc0b8" },
+  { id:"keno", name:"Sunset Keno", lv:9, mode:"keno", bg:["#ff7a4a","#7a1f6a"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"sun", tag:"Match 2 or more draws", foil:"#e0bcb4" },
+  { id:"safe", name:"Crack The Safe", lv:10, mode:"code", bg:["#3a4250","#12161d"], ink:"#d9f4ff", pop:"#38e1ff", font:"Bungee", icon:"key", tag:"Match a printed code to win", foil:"#9aa6b6" },
+  { id:"cold", name:"Cold Deck", lv:10, mode:"beat", bg:["#1f4f8f","#081c3a"], ink:"#e6f4ff", pop:"#8fe0ff", font:"Rye", icon:"spade", tag:"Your card beats theirs, you win", foil:"#a9bcd4" },
+  { id:"blackout", name:"Blackout Bingo", lv:10, mode:"bingo", bg:["#26262e","#07070a"], ink:"#ffffff", pop:"#ffcf3a", font:"Bungee", icon:"ball", tag:"Four in a line wins", foil:"#8d8d9a" },
+  { id:"pearl", name:"Pearl Diver", lv:12, mode:"collect", bg:["#2fb6c9","#0a3f66"], ink:"#ffffff", pop:"#ffd9ec", font:"Luckiest Guy", icon:"pearl", tag:"Find 3 or more pearls", foil:"#b4d8de" },
+  { id:"kraken", name:"Kraken Climb", lv:12, mode:"climb", bg:["#4a2f8f","#120a35"], ink:"#d6c6ff", pop:"#3dffd0", font:"Rye", icon:"kraken", tag:"Climb up. One trap in every row", foil:"#a79ccc" },
+  { id:"trident", name:"Trident", lv:12, mode:"rows", bg:["#0f8f8a","#04383f"], ink:"#eafffb", pop:"#ffcf3a", font:"Bungee", icon:"fish", tag:"Match a whole row to win it", foil:"#a4ccca" },
+  { id:"orbit", name:"Orbit 21", lv:13, mode:"hit21", bg:["#26408f","#080f2e"], ink:"#ffffff", pop:"#ff9a3a", font:"Bungee", icon:"planet", tag:"Get close to 21. Do not bust", foil:"#a2aed0" },
+  { id:"nova", name:"Supernova", lv:14, mode:"keno", bg:["#ffb03a","#8a1040"], ink:"#ffffff", pop:"#fff27a", font:"Bungee", icon:"sun", tag:"Match 2 or more draws", foil:"#e6c49a" },
+  { id:"laser", name:"Laser Grid", lv:15, mode:"pick", bg:["#10151d","#000000"], ink:"#ff5a6a", pop:"#ff3b52", font:"Monoton", icon:"gem", tag:"You only get 3 picks", foil:"#6f7a8a" },
+  { id:"master", name:"Master Key", lv:15, mode:"code", bg:["#d9a63a","#5a3a05"], ink:"#2b1a00", pop:"#ffffff", font:"Rye", icon:"key", tag:"Match a printed code to win", foil:"#d4b468" },
+  { id:"clown", name:"Clown Tax", lv:8, mode:"debt", bg:["#ffcf3a","#d3122a"], ink:"#7a0f1a", pop:"#d3122a", font:"Luckiest Guy", icon:"clown", tag:"Red boxes subtract. Add it up", foil:"#e0c8a0", pay:4, risky:true },
+  { id:"marker", name:"The Marker", lv:10, mode:"curse", bg:["#5a0f16","#12040a"], ink:"#ffd9c9", pop:"#ff3b52", font:"Rye", icon:"skull", tag:"Match 3. Red ones cost you", foil:"#8a6a6e", pay:4, risky:true },
+  { id:"siren", name:"Siren Song", lv:12, mode:"debt", bg:["#0a5f7a","#1a0a35"], ink:"#d6fff6", pop:"#ff5a8a", font:"Rye", icon:"shark", tag:"Red boxes subtract. Add it up", foil:"#8fb4bc", pay:5, risky:true },
 ];
 
 // high rollers: rarer wins, much bigger prizes
-for(const [id,pay,odds] of [['dice',3,.42],['poker',4,.32],['neon',5,.26],['royal',8,.17],['alien',8,.17],['last',20,.08]]) Object.assign(TICKETS.find(t=>t.id===id),{pay,odds});
+for(const [id,pay,odds] of [['dice',3,.42],['poker',4,.32],['neon',5,.26],['longshot',6,.22],['nova',10,.14],['royal',8,.17],['alien',8,.17],['last',20,.08]]) Object.assign(TICKETS.find(t=>t.id===id),{pay,odds});
 // how thick the coat is on each price level. 1 comes off in one pass with a new coin
-export const COAT=[1,1.15,1.5,2,2.7,3.6,4.8,6.4,8.5,12];
-export const PRICE={ penny:1,tictac:5,fruit:25, sevens:30,bingo:100,dice:400, cherry:300,party:1e3,poker:4e3,devil:1e4, cow:1e4,word:5e4,beat:2e5, gold:3e5,haunt:1.5e6,hit21:8e6,iou:2e7,
-  shark:1e8,temple:6e8,neon:4e9, dragon:4e10,tide:3e11,royal:2e12,pharaoh:8e12, moon:3e13,fuel:3e14,vault:3e15, hole:2e16,alien:2e17,cosmic:1e18, inf:2e19,last:3e20 };
+export const COAT=[1,1,1.15,1.3,1.5,2,2.4,2.8,3.3,3.9,4.6,5.5,6.6,8,10,13];
+export const PRICE={
+  penny:1,tictac:3,fruit:8,gum:25,
+  socks:30,quarters:60,spin:120,lint:250,
+  sevens:200,bingo:500,dice:1200,tank:3e3,
+  eggs:2e3,coffee:5e3,pie:1.2e4,dash:3e4,
+  cherry:2e4,party:5e4,poker:1.2e5,devil:3e5,
+  cow:2e5,word:5e5,beat:1.2e6,strike:3e6,
+  derby:2e6,photo:5e6,trifecta:1.5e7,longshot:4e7,
+  gold:3e7,haunt:1e8,hit21:3e8,iou:1e9,
+  balloon:6e8,duck:2e9,striker:6e9,clown:2e10,
+  shark:1.5e10,temple:5e10,keno:2e11,neon:8e11,
+  safe:5e11,cold:2e12,blackout:8e12,marker:3e13,
+  dragon:2e13,tide:1e14,royal:4e14,pharaoh:1.5e15,
+  pearl:1e15,kraken:4e15,trident:2e16,siren:8e16,
+  moon:5e16,fuel:3e17,vault:1.5e18,orbit:6e18,
+  hole:5e18,nova:3e19,alien:1.5e20,cosmic:6e20,
+  laser:5e20,master:3e21,inf:2e22,last:1e23,
+};
 TICKETS.forEach(t=>{ t.price=PRICE[t.id]; t.coat=COAT[t.lv]*(t.risky?1.25:1)*(t.pay>4?1.3:1); });
 TICKETS.sort((a,b)=>a.lv-b.lv||a.price-b.price);
 export const page = lv => TICKETS.filter(t=>t.lv===lv);
@@ -141,18 +195,19 @@ export const AVATAR = {
 
 const D = () => ({
   v:1, money:0, run:0, life:0, peak:0, clovers:5, karma:0, karmaAll:0, resets:0,
-  tk:[1,0,0,0,0,0,0,0,0,0], tn:{}, sel:'penny',
+  tk:LV.map((_,i)=>i?0:1), tn:{}, sel:'penny',
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
   own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
-  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:1, cold:0, hi:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
+  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:2, cold:0, hi:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
   set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0,
   st:{tickets:0,wins:0,best:0,streak:0,bestStreak:0,cans:0,golden:0,jackpots:0,spins:0,hands:0,bjs:0,balls:0,roul:0,crash:0,bestCrash:0,flips:0,flipRow:0,bestFlip:0,wheel:0,clov:0,busts:0,played:0},
 });
 export let S = D();
 const KEY='last-buck-save-1';
 export function load(raw){
-  try{ const j = raw || JSON.parse(localStorage.getItem(KEY)||'null'); if(j){ const old=!j.prog; S = merge(D(), j); if(old){ const top=S.tk.lastIndexOf(1); TICKETS.forEach(t=>{ if(t.lv<top||(S.tkN||S.tn)[t.id]) S.won[t.id]=1; }); LV.forEach((l,i)=>{ if(i<top) S.jk[i]=l.jackpots; }); } } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; }catch(e){}
+  try{ const j = raw || JSON.parse(localStorage.getItem(KEY)||'null'); if(j){ const was=j.prog||0; S = merge(D(), j); if(was<2){ // saves from before there were 16 stops
+      const top=Math.max(0,(j.tk||[1]).lastIndexOf(1)), nt=[0,2,4,5,7,9,11,13,14,15][top], ojk=(j.jk||{})[top]||0; S.tk=LV.map((_,i)=>i<=nt?1:0); if(!was) for(const id of [...Object.keys(j.tn||{}),...['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].filter((_,i)=>(j.tkN||[])[i])]) S.won[id]=S.won[id]||1; S.jk={}; LV.forEach((l,i)=>{ if(i<nt) S.jk[i]=l.jackpots; }); S.jk[nt]=was?ojk:0; TICKETS.forEach(t=>{ if(t.lv<nt) S.won[t.id]=S.won[t.id]||1; }); const p=page(nt); let far=-1; p.forEach((t,i)=>{ if(S.won[t.id]) far=i; }); for(let i=0;i<far;i++) S.won[p[i].id]=S.won[p[i].id]||1; S.prog=2; } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; } }catch(e){}
   return S;
 }
 function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]) merge(a[k],b[k]); else if(b[k]!=null) a[k]=b[k]; } return a; }
@@ -213,7 +268,7 @@ export function prestige(share=1){
   const k=Math.floor(karmaGain()*share); S.karma+=k; S.karmaAll+=k; S.resets++;
   const keep=P('loyal')*10;
   S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; if(P('bot')) S.upg.robo=P('bot');
-  S.tk=[1,0,0,0,0,0,0,0,0,0]; S.tn={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
+  S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
   S.casino=false; S.games={wheel:true}; S.run=0; S.st.streak=0;
   S.pend=0; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
   save(); return k;
@@ -251,8 +306,9 @@ export const ACH = [
   ['bust','Easy Come, Easy Go','Lose an all in',()=>S.st.busts>=1],
   ['pres','Broke Again','Go broke on purpose',()=>S.resets>=1],
   ['shred','Paper Trail','Shred 50 tickets',()=>(S.st.shred||0)>=50],
+  ['cat32','Regular','Try 32 different tickets',()=>collected()>=32],
   ['cat10','Browser','Try 10 different tickets',()=>collected()>=10],
-  ['cat28','Full Catalog','Try all 32 tickets',()=>collected()>=32],
+  ['cat28','Full Catalog','Try all 64 tickets',()=>collected()>=64],
   ['red','In the Red','Redeem a ticket that costs you money',()=>(S.st.red||0)>=1],
   ['dodge','Read the Fine Print','Shred 10 cursed tickets that would have cost you',()=>(S.st.dodged||0)>=10],
   ['drip','Drip','Own 10 cosmetics',()=>Object.keys(S.own).length>=10],

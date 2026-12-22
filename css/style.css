@@ -68,7 +68,7 @@ h2,h3,p{margin:0}
 
 /* bottom */
 #bottom,#panel{pointer-events:none}#nav,.sheet,.dock.cas,.dock.scr button,.dock.scr .strip{pointer-events:auto}
-#panel.in>.sheet{animation:rise .3s cubic-bezier(.2,.9,.3,1)}#panel.in>.dock{animation:rise .22s ease-out}
+#panel.in>.sheet{animation:rise .3s cubic-bezier(.2,.9,.3,1)}
 @keyframes rise{from{transform:translateY(36px);opacity:0}}
 #app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 78% at 50% 44%,transparent 58%,rgba(8,4,16,.5))}
 #hud,#banner,#toasts{z-index:2}
@@ -215,3 +215,11 @@ h2,h3,p{margin:0}
 .req{display:grid;gap:7px;background:#f3ecdd;border-radius:11px;padding:11px 13px;margin:10px 0 2px;font-weight:700}.req div{display:flex;gap:9px;align-items:center}.req .ok{color:var(--grn)}.req u{text-decoration:none;flex:none;width:22px;height:22px;border-radius:50%;border:3px solid currentColor;display:grid;place-items:center;font-size:14px;line-height:1}.req .ok u{background:var(--grn);border-color:var(--grn);color:#fff}
 .catt.won b::after{content:"Won";font-size:13px;font-weight:800;background:var(--grn);color:#fff;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:2px}
 .catt .need{color:var(--red);font-weight:700}
+
+/* the 3D terminal: these buttons are invisible and sit exactly on the machine's own keys */
+.dock.scr{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:0 10px 9px}
+.term{position:relative;height:94px}.term .key,.term .shredb{position:absolute;top:0;bottom:0;height:auto;min-height:0;padding:0;background:none!important;box-shadow:none!important;color:transparent!important;border-radius:12px;max-width:none;animation:none!important;transform:none!important;filter:none!important}.term .key::before{display:none}
+.term .key{left:41.5%;width:39.5%;font-size:1px}.term .shredb{left:81.5%;right:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dock.scr .opts{gap:7px}.dock.scr .tog{background:#2b2a28;border:2px solid #57534a;border-radius:5px;color:#eee4d0;min-height:34px}.dock.scr .tog.on{background:#e0a81c;border-color:#7a5a08;color:#1a1408}.dock.scr .mast{color:#ffcf6a;background:rgba(28,26,23,.85);padding:4px 9px;border-radius:8px}
+@media(max-height:740px){.term{height:78px}.dock.scr .tog{min-height:30px}}

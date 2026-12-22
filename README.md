@@ -6,10 +6,10 @@ Play money only. Nothing in the game costs or pays real cash.
 
 ## What is in it
 
-- 32 scratch tickets on 10 catalog pages with 20 ways to play, scratched by dragging a 3D coin
+- 64 scratch tickets at 16 stops with 25 ways to play, scratched by dragging a 3D coin
 - Thicker coats on later tickets, high-risk tickets with huge prizes, and cursed ones that can cost you the run
 - Win on a ticket to unlock the next one, then hit jackpots to open the next catalog
-- Redeem winners, feed losers to the 3D shredder
+- A 3D ticket terminal that clamps, scans, pays and shreds
 - 11 upgrades, 10 hirable crew, 7 homes that change the whole scene
 - A casino with slots, blackjack, plinko, roulette, a crash rocket and a prize wheel
 - Avatar outfits, coins, foils, card backs, table felts and scratch dust
@@ -32,7 +32,8 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/state.js` | Every price, payout and formula, plus saving |
 | `js/scratch.js` | Tickets, scratching, junk pickups, the bot |
 | `js/modes.js` | The rules for every kind of ticket |
-| `js/shredder.js` | The 3D shredder |
+| `js/terminal.js` | The ticket terminal: screen, Redeem key, shredder |
+| `js/rig.js` | The frame and laser scanner the ticket clamps onto |
 | `js/physics.js` | Falling coins, cans and bills |
 | `js/models.js` | Loads 3D models, runs the traffic |
 | `js/ticket-art.js` | Draws ticket faces and foil |
