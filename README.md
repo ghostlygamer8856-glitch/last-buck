@@ -18,7 +18,9 @@ There is no build step. Serve the folder with any static server:
 
     python3 -m http.server
 
-For GitHub Pages, set Settings > Pages to deploy from the `main` branch, root folder.
+The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub Pages serves it from the `gh-pages` branch. To update it after a change:
+
+    git push origin main && git push origin main:gh-pages
 
 ## Where things are
 
