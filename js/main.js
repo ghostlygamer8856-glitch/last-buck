@@ -10,7 +10,7 @@ let tab='scratch', world, started=false, sub={shop:'up',me:'style'}, amt=1, cat=
 
 /* ---------- boot ---------- */
 G.load();
-initGfx($q('#gl'));
+try{ initGfx($q('#gl')); }catch(e){ $q('#play').textContent='No 3D here'; $q('#title p').textContent='This browser has 3D graphics (WebGL) turned off. Try Safari or Chrome, or restart the browser.'; throw e; }
 const fonts=['Bungee','Luckiest Guy','Rye','Monoton'].map(f=>document.fonts.load(`40px "${f}"`)).concat(document.fonts.load('700 20px "Barlow Semi Condensed"'));
 await Promise.race([Promise.allSettled(fonts),new Promise(r=>setTimeout(r,2500))]);
 const NAV=[['scratch','Scratch','penny'],['crew','Crew','bot'],['casino','Casino','seven'],['shop','Upgrades','clover'],['me','You','crown']];
