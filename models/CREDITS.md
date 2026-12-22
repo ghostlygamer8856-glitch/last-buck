@@ -1,0 +1,43 @@
+# Model credits
+
+All 3D models in this folder are by Polyfork (https://polyfork.dev), licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They were compressed for the web and are otherwise unchanged. Polyfork does not endorse this game.
+
+- `apt.glb`: Prewar Apartment House by Polyfork (https://polyfork.dev/asset/prewar-apartment-house-1081a6), CC BY 4.0
+- `armchair.glb`: Lounge Armchair by Polyfork (https://polyfork.dev/asset/lounge-armchair-5a72ca), CC BY 4.0
+- `bed.glb`: Hotel King Bed by Polyfork (https://polyfork.dev/asset/hotel-king-bed-c15761), CC BY 4.0
+- `bookcase.glb`: Alcove Bookcase by Polyfork (https://polyfork.dev/asset/alcove-bookcase-83894d), CC BY 4.0
+- `boxtruck.glb`: Delivery Truck by Polyfork (https://polyfork.dev/asset/delivery-truck-a9537e), CC BY 4.0
+- `bus.glb`: City Bus by Polyfork (https://polyfork.dev/asset/city-bus-49fd97), CC BY 4.0
+- `chaise.glb`: Padded Pool Chaise by Polyfork (https://polyfork.dev/asset/padded-pool-chaise-5b08a9), CC BY 4.0
+- `champagne.glb`: Champagne Ice Bucket Stand by Polyfork (https://polyfork.dev/asset/champagne-ice-bucket-stand-5b9d7a), CC BY 4.0
+- `chandelier.glb`: Crystal Chandelier by Polyfork (https://polyfork.dev/asset/crystal-chandelier-55d279), CC BY 4.0
+- `cslot.glb`: Classic Reel Slot Machine by Polyfork (https://polyfork.dev/asset/classic-reel-slot-machine-8e790e), CC BY 4.0
+- `hatch.glb`: Hatchback-80s by Polyfork (https://polyfork.dev/asset/hatchback-80s-e95554), CC BY 4.0
+- `heli.glb`: Helicopter by Polyfork (https://polyfork.dev/asset/helicopter-9d1986), CC BY 4.0
+- `hydrant.glb`: Fire Hydrant by Polyfork (https://polyfork.dev/asset/fire-hydrant-b68b17), CC BY 4.0
+- `lamp.glb`: Table Lamp by Polyfork (https://polyfork.dev/asset/table-lamp-e25998), CC BY 4.0
+- `motelsign.glb`: Motel-sign by Polyfork (https://polyfork.dev/asset/motel-sign-21033b), CC BY 4.0
+- `muscle.glb`: Muscle-car-60s by Polyfork (https://polyfork.dev/asset/muscle-car-60s-524d46), CC BY 4.0
+- `newsbox.glb`: Newspaper Box by Polyfork (https://polyfork.dev/asset/newspaper-box-3f2c0e), CC BY 4.0
+- `oldpickup.glb`: Pickup-truck-70s by Polyfork (https://polyfork.dev/asset/pickup-truck-70s-8c0080), CC BY 4.0
+- `palm.glb`: Gilded Urn Palm by Polyfork (https://polyfork.dev/asset/gilded-urn-palm-435c00), CC BY 4.0
+- `phone.glb`: Phone-booth by Polyfork (https://polyfork.dev/asset/phone-booth-10967f), CC BY 4.0
+- `piano.glb`: Lounge Grand Piano by Polyfork (https://polyfork.dev/asset/lounge-grand-piano-e98c92), CC BY 4.0
+- `pickup.glb`: Suburban Pickup Truck by Polyfork (https://polyfork.dev/asset/suburban-pickup-truck-d15ea2), CC BY 4.0
+- `plant.glb`: Floor Houseplant by Polyfork (https://polyfork.dev/asset/floor-houseplant-8fad17), CC BY 4.0
+- `police.glb`: Police Cruiser by Polyfork (https://polyfork.dev/asset/police-cruiser-a2d25e), CC BY 4.0
+- `pump.glb`: Gas-pump by Polyfork (https://polyfork.dev/asset/gas-pump-5014a8), CC BY 4.0
+- `rope.glb`: Velvet Rope Stanchion by Polyfork (https://polyfork.dev/asset/velvet-rope-stanchion-0b761a), CC BY 4.0
+- `sedan.glb`: Boxy-sedan-70s by Polyfork (https://polyfork.dev/asset/boxy-sedan-70s-7d55f7), CC BY 4.0
+- `shops.glb`: One-Storey Shop Row by Polyfork (https://polyfork.dev/asset/one-storey-shop-row-83c958), CC BY 4.0
+- `stool.glb`: Slot Machine Stool by Polyfork (https://polyfork.dev/asset/slot-machine-stool-c8af24), CC BY 4.0
+- `store.glb`: Convenience Store by Polyfork (https://polyfork.dev/asset/convenience-store-c30e1d), CC BY 4.0
+- `streetlight.glb`: Cobra-Head Street Light by Polyfork (https://polyfork.dev/asset/cobra-head-street-light-3e25b8), CC BY 4.0
+- `suv.glb`: Family Crossover SUV by Polyfork (https://polyfork.dev/asset/family-crossover-suv-42027f), CC BY 4.0
+- `taxi.glb`: City Taxi by Polyfork (https://polyfork.dev/asset/city-taxi-eefa91), CC BY 4.0
+- `tower.glb`: Office Tower by Polyfork (https://polyfork.dev/asset/office-tower-1538cc), CC BY 4.0
+- `towncar.glb`: Town Car by Polyfork (https://polyfork.dev/asset/town-car-56eeb6), CC BY 4.0
+- `trashcan.glb`: Metal Trash Can by Polyfork (https://polyfork.dev/asset/metal-trash-can-f57043), CC BY 4.0
+- `vending.glb`: Vending Machine by Polyfork (https://polyfork.dev/asset/vending-machine-471c29), CC BY 4.0
+- `vslot.glb`: Video Slot Machine by Polyfork (https://polyfork.dev/asset/video-slot-machine-bbecb9), CC BY 4.0
+- `wagon.glb`: Station-wagon-70s by Polyfork (https://polyfork.dev/asset/station-wagon-70s-11d67b), CC BY 4.0

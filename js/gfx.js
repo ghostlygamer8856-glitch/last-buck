@@ -24,11 +24,11 @@ export function resize(){ W=innerWidth||390; H=innerHeight||844; renderer.setPix
 
 /* a World is one 3D place with its own scene, camera and input */
 export class World{
-  constructor(fov=36){ this.scene=new THREE.Scene(); this.scene.environment=envTex; this.cam=new THREE.PerspectiveCamera(fov,W/H,.1,300); this.off=0; this.shot={at:V(0,0,0),dir:V(0,.3,1),w:4,h:5}; this.pos=V(0,3,10); this.look=V(0,0,0); this.shake=0; this.snap=true; this.speed=5; }
-  goto(at,dir,w,h){ this.shot={at:at.clone(),dir:dir.clone(),w,h}; }
+  constructor(fov=36){ this.scene=new THREE.Scene(); this.scene.environment=envTex; this.cam=new THREE.PerspectiveCamera(fov,W/H,.1,300); this.off=0; this.shot={at:V(0,0,0),dir:V(0,.3,1),w:4,h:5}; this.pos=V(0,3,10); this.look=V(0,0,0); this.shake=0; this.snap=true; this.speed=5; this.base=fov; this.maxD=12; }
+  goto(at,dir,w,h,maxD){ this.shot={at:at.clone(),dir:dir.clone(),w,h}; if(maxD) this.maxD=maxD; }
   camStep(dt,sway=0,t=0){
-    const c=this.cam,s=this.shot,tan=Math.tan(c.fov*Math.PI/360),asp=W/H,avail=Math.max(120,H-view.top-view.bottom);
-    const d=Math.max(s.h/(2*tan)*H/avail, s.w/(2*tan*asp)*1.06);
+    // frame the subject between the HUD and the menus. Never back off past maxD: widen the lens instead, so places keep their depth
+    const c=this.cam,s=this.shot,tan=Math.tan(this.base*Math.PI/360),asp=W/H,avail=Math.max(120,H-view.top-view.bottom), need=Math.max(s.h/2*H/avail, s.w*.53/asp), d=Math.min(this.maxD,need/tan), fov=Math.min(100,Math.atan(need/d)*360/Math.PI); c.fov=this.snap?fov:lerp(c.fov,fov,1-Math.exp(-dt*this.speed));
     const want=s.at.clone().addScaledVector(s.dir.clone().normalize(),d), k=this.snap?1:1-Math.exp(-dt*this.speed);
     this.pos.lerp(want,k); this.look.lerp(s.at,k); this.off=lerp(this.off,(view.bottom-view.top)/2,this.snap?1:1-Math.exp(-dt*8)); this.snap=false;
     c.position.copy(this.pos); c.position.x+=Math.sin(t*.35)*sway; c.position.y+=Math.sin(t*.27+1)*sway*.5;
@@ -101,8 +101,9 @@ export const DUST={ foil:['#e3e7ee','#aab1bd','#f7f9fc','#8d94a1'], confetti:['#
 /* the scratching coin, one model per skin. Lies in the XY plane, faces +Z, radius .5 */
 function face(bg,draw,rim){ return tex(cv(256,256,c=>{ c.fillStyle=bg;c.fillRect(0,0,256,256); if(rim){c.strokeStyle=rim;c.lineWidth=10;c.beginPath();c.arc(128,128,112,0,7);c.stroke();} draw(c); })); }
 const T=(c,t,y,s,col,f='Bungee')=>{c.fillStyle=col;c.font=`${s}px "${f}",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(t,128,y);};
-export function makeCoin(id){
-  const G=grp(); const disc=(m,f,b=f,th=.09,seg=48)=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,th,seg),[m,new THREE.MeshStandardMaterial({map:f,metalness:m.metalness,roughness:m.roughness+.06,envMapIntensity:1.1}),new THREE.MeshStandardMaterial({map:b,metalness:m.metalness,roughness:m.roughness+.06,envMapIntensity:1.1})]); c.rotation.x=Math.PI/2; c.rotation.y=Math.PI/2; c.castShadow=true; const t=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,48),m); G.add(c); for(const z of[th/2,-th/2]){const q=t.clone();q.position.z=z;G.add(q);} };
+const coinC={}; export const makeCoin=id=>(coinC[id]||(coinC[id]=buildCoin(id))).clone();
+function buildCoin(id){
+  const G=grp(); const disc=(m,f,b=f,th=.09,seg=48)=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,th,seg),[m,new THREE.MeshStandardMaterial({map:f,bumpMap:f,bumpScale:2.2,metalness:m.metalness,roughness:m.roughness+.06,envMapIntensity:1.1}),new THREE.MeshStandardMaterial({map:b,bumpMap:b,bumpScale:2.2,metalness:m.metalness,roughness:m.roughness+.06,envMapIntensity:1.1})]); c.rotation.x=Math.PI/2; c.rotation.y=Math.PI/2; c.castShadow=true; const t=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,48),m); G.add(c); for(const z of[th/2,-th/2]){const q=t.clone();q.position.z=z;G.add(q);} };
   const M=(c,me=1,r=.3)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:r,envMapIntensity:1.15});
   if(id==='penny') disc(M('#d2743a',1,.38),face('#cf7440',c=>{T(c,'1',112,120,'#7d3a14');T(c,'LAST CENT',196,30,'#7d3a14');},'#8d4216'));
   else if(id==='nickel') disc(M('#c3c7cf'),face('#c7cbd3',c=>{T(c,'5',112,120,'#6a6f7a');T(c,'NICKEL',196,30,'#6a6f7a');},'#7d828d'));

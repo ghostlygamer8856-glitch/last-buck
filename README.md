@@ -6,7 +6,9 @@ Play money only. Nothing in the game costs or pays real cash.
 
 ## What is in it
 
-- 10 scratch tickets with six different rule sets, scratched by dragging a real 3D coin
+- 32 scratch tickets on 10 catalog pages with 19 ways to play, scratched by dragging a 3D coin
+- Thicker coats on later tickets, high-risk tickets with huge prizes, and cursed ones that can cost you the run
+- Redeem winners, feed losers to the 3D shredder
 - 11 upgrades, 10 hirable crew, 7 homes that change the whole scene
 - A casino with slots, blackjack, plinko, roulette, a crash rocket and a prize wheel
 - Avatar outfits, coins, foils, card backs, table felts and scratch dust
@@ -28,11 +30,17 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | --- | --- |
 | `js/state.js` | Every price, payout and formula, plus saving |
 | `js/scratch.js` | Tickets, scratching, junk pickups, the bot |
+| `js/modes.js` | The rules for every kind of ticket |
+| `js/shredder.js` | The 3D shredder |
+| `js/physics.js` | Falling coins, cans and bills |
+| `js/models.js` | Loads 3D models, runs the traffic |
 | `js/ticket-art.js` | Draws ticket faces and foil |
 | `js/homes.js` | The seven 3D homes |
 | `js/people.js` | Crew room and closet |
 | `js/casino.js` | The casino floor and its games |
 | `js/gfx.js` | Renderer, materials, particles, coins, characters |
 | `js/main.js` | Menus, HUD, events, main loop |
+
+3D models in `models/` are by Polyfork (https://polyfork.dev), CC BY 4.0. Each one is credited in `models/CREDITS.md`.
 
 three.js r180 is bundled in `lib/` (MIT). Fonts in `fonts/` are open licensed (OFL and Apache 2.0).

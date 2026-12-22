@@ -24,7 +24,7 @@ export const sfx={
   jackpot(){for(let k=0;k<3;k++)for(let i=0;i<10;i++)tone(nt(440*(1+k*.12),i),.25,'square',.06,k*.6+i*.055);hiss(1.6,6000,.08);}, lose(){tone(294,.16,'triangle',.1);tone(233,.26,'triangle',.1,.13)},
   boom(){tone(120,.7,'sawtooth',.28,0,.25);hiss(.8,400,.5,0,'lowpass');}, tick(v=.08){tone(1500,.025,'square',v)}, reel(){tone(190,.07,'square',.12,0,.6);hiss(.05,900,.18)},
   peg(i){tone(nt(700,i%9),.07,'sine',.07)}, lever(){tone(140,.12,'square',.1,0,1.6);hiss(.1,800,.14,.06)}, hire(){[0,1,2,4,5].forEach((n,i)=>tone(nt(392,n),.13,'square',.06,i*.06))},
-  rocket(m){tone(150+Math.min(900,m*40),.12,'sawtooth',.035)}, gold(){for(let i=0;i<9;i++)tone(nt(880,i),.3,'sine',.09,i*.045)}, clover(){[4,6,8,9].forEach((n,i)=>tone(nt(523,n),.2,'sine',.12,i*.06))},
+  rocket(m){tone(150+Math.min(900,m*40),.12,'sawtooth',.035)}, gold(){for(let i=0;i<9;i++)tone(nt(880,i),.3,'sine',.09,i*.045)}, shred(d=.9){tone(74,d,'sawtooth',.09,0,1.12);tone(111,d,'square',.035,0,1.1);for(let i=0;i<d*26;i++)hiss(.045,1500+Math.random()*2600,.11,i/26);}, stamp(){tone(95,.16,'sine',.45,0,.45);hiss(.06,700,.3);}, car(big){ hiss(1.7,big?210:340,.06,0,'lowpass'); hiss(1.1,900,.018,.25); }, clink(v){tone(2100+Math.random()*900,.09,'sine',.07*v);tone(3900+Math.random()*700,.05,'sine',.035*v);}, tin(v){tone(420+Math.random()*160,.07,'square',.035*v,0,.7);hiss(.05,2600,.09*v);}, clover(){[4,6,8,9].forEach((n,i)=>tone(nt(523,n),.2,'sine',.12,i*.06))},
 };
 // a lazy lofi loop: four chords, soft kick and hat, wandering melody
 const prog=[[[57,60,64,67],[62,65,69,72],[55,59,62,65],[60,64,67,71]],[[50,57,60,65],[55,59,65,69],[48,55,64,71],[57,61,64,67]]];
