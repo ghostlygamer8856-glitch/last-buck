@@ -1,16 +1,17 @@
 // All game data, formulas and saving live here. Tweak numbers in the tables to rebalance.
-// price levels. Unlocking a level unlocks every ticket on that catalog page
+// catalogs. You start each one with its first ticket. A win on a ticket unlocks the next one,
+// and once they are all unlocked, this many jackpots opens the next catalog
 export const LV = [
-  { name:'Corner Store', price:1, unlock:0 },
-  { name:'Gas Station', price:10, unlock:80 },
-  { name:'Truck Stop', price:50, unlock:2e3 },
-  { name:'Bowling Alley', price:500, unlock:5e4 },
-  { name:'Old West', price:8e3, unlock:4e6 },
-  { name:'Boardwalk', price:2e5, unlock:4e8 },
-  { name:'Treasure Isle', price:1e7, unlock:8e10 },
-  { name:'Launch Pad', price:1e9, unlock:3e13 },
-  { name:'Deep Space', price:2e11, unlock:2e16 },
-  { name:'The Vault', price:1e14, unlock:3e19 },
+  { name:'Corner Store', jackpots:1 },
+  { name:'Gas Station', jackpots:2 },
+  { name:'Truck Stop', jackpots:2 },
+  { name:'Bowling Alley', jackpots:3 },
+  { name:'Old West', jackpots:3 },
+  { name:'Boardwalk', jackpots:4 },
+  { name:'Treasure Isle', jackpots:5 },
+  { name:'Launch Pad', jackpots:6 },
+  { name:'Deep Space', jackpots:7 },
+  { name:'The Vault', jackpots:0 },
 ];
 export const TICKETS = [
   { id:"penny", name:"Penny Pincher", lv:0, mode:"match6", bg:["#c9622f","#8f3414"], ink:"#fff3d6", pop:"#ffd21f", font:"Luckiest Guy", icon:"penny", tag:"Match 3 to win", foil:"#c9ced6" },
@@ -51,10 +52,17 @@ export const TICKETS = [
 for(const [id,pay,odds] of [['dice',3,.42],['poker',4,.32],['neon',5,.26],['royal',8,.17],['alien',8,.17],['last',20,.08]]) Object.assign(TICKETS.find(t=>t.id===id),{pay,odds});
 // how thick the coat is on each price level. 1 comes off in one pass with a new coin
 export const COAT=[1,1.15,1.5,2,2.7,3.6,4.8,6.4,8.5,12];
-// each page has cheap and expensive tickets. This is times the page price
-const COST={tictac:2,fruit:5,bingo:1.5,dice:2,party:1.5,poker:2,devil:5,word:1.5,beat:2,haunt:1.5,hit21:2,iou:5,temple:1.5,neon:2.5,tide:1.5,royal:2.5,pharaoh:5,fuel:1.5,vault:2,alien:2.5,cosmic:5,last:5};
-TICKETS.forEach(t=>{ t.price=LV[t.lv].price*(COST[t.id]||1); t.coat=COAT[t.lv]*(t.risky?1.25:1)*(t.pay>4?1.3:1); });
+export const PRICE={ penny:1,tictac:5,fruit:25, sevens:30,bingo:100,dice:400, cherry:300,party:1e3,poker:4e3,devil:1e4, cow:1e4,word:5e4,beat:2e5, gold:3e5,haunt:1.5e6,hit21:8e6,iou:2e7,
+  shark:1e8,temple:6e8,neon:4e9, dragon:4e10,tide:3e11,royal:2e12,pharaoh:8e12, moon:3e13,fuel:3e14,vault:3e15, hole:2e16,alien:2e17,cosmic:1e18, inf:2e19,last:3e20 };
+TICKETS.forEach(t=>{ t.price=PRICE[t.id]; t.coat=COAT[t.lv]*(t.risky?1.25:1)*(t.pay>4?1.3:1); });
 TICKETS.sort((a,b)=>a.lv-b.lv||a.price-b.price);
+export const page = lv => TICKETS.filter(t=>t.lv===lv);
+export const isJackpot = (d,mult) => mult*(d.pay||1)>=10; // a jackpot is 10 times the ticket price or more
+export const opened = d => { if(!S.tk[d.lv]) return false; const p=page(d.lv), i=p.indexOf(d); return i===0||(S.won[p[i-1].id]||0)>0; };
+export const topLv = () => S.tk.lastIndexOf(1);
+// what to do next, in the player's words
+export function quest(){ const lv=topLv(), p=page(lv), i=p.findIndex(d=>!opened(d)); if(i>0) return {kind:'win',lv,a:p[i-1],b:p[i],done:0,need:1}; const need=LV[lv].jackpots, done=S.jk[lv]||0; if(LV[lv+1]) return {kind:'jack',lv,done,need,next:LV[lv+1].name}; return null; }
+export function checkOpen(){ const q=quest(); if(q&&q.kind==='jack'&&q.done>=q.need){ S.tk[q.lv+1]=1; S.dry=0; return q.lv+1; } return 0; }
 export const tk = id => TICKETS.find(t=>t.id===id)||TICKETS[0];
 // prize multiples of the ticket price and how common each is among winners
 export const TIERS = [[1,.40],[2,.30],[3,.15],[5,.09],[10,.045],[50,.012],[500,.0015]];
@@ -75,8 +83,8 @@ export const MILES = [10,25,50,100,150,200,250,300,400,500];
 
 export const UPG = [
   { id:'street', name:'Street Smarts',   desc:l=>`Pickups worth ${fx(1.7**l)}. Next ${fx(1.7**(l+1))}`, base:2, g:2.6, max:40, icon:'can' },
-  { id:'payout', name:'Fine Print',      desc:l=>`Ticket prizes ${fx(1.15**l)}. Next ${fx(1.15**(l+1))}`, base:8, g:2.1, max:200, icon:'cash' },
-  { id:'luck',   name:'Luck',            desc:l=>`Win chance ${pct(winP(l))}. Next ${pct(winP(l+1))}, and bigger prizes`, base:25, g:2.4, max:60, icon:'clover' },
+  { id:'payout', name:'Fine Print',      desc:l=>`Ticket prizes ${fx(1.1**l)}. Next ${fx(1.1**(l+1))}`, base:8, g:2.7, max:200, icon:'cash' },
+  { id:'luck',   name:'Luck',            desc:l=>`Win chance ${pct(winP(l))}. Next ${pct(winP(l+1))}, and bigger prizes`, base:25, g:3.4, max:60, icon:'clover' },
   { id:'size',   name:'Bigger Coin',     desc:l=>`Coin width ${100+l*10}%. Next ${110+l*10}%`, base:8, g:2.3, max:12, icon:'penny' },
   { id:'sharp',  name:'Sharper Edge',    desc:l=>`Scratch power ${fx(power(l))}. Next ${fx(power(l+1))}. Thick coats need it`, base:25, g:2.7, max:20, icon:'star' },
   { id:'golden', name:'Golden Touch',    desc:l=>`${pct(goldP(l))} of tickets are golden and pay 10×`, base:400, g:3.2, max:16, icon:'nugget' },
@@ -137,14 +145,14 @@ const D = () => ({
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
   own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
-  ach:{}, got:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
+  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:1, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
   set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0,
   st:{tickets:0,wins:0,best:0,streak:0,bestStreak:0,cans:0,golden:0,jackpots:0,spins:0,hands:0,bjs:0,balls:0,roul:0,crash:0,bestCrash:0,flips:0,flipRow:0,bestFlip:0,wheel:0,clov:0,busts:0,played:0},
 });
 export let S = D();
 const KEY='last-buck-save-1';
 export function load(raw){
-  try{ const j = raw || JSON.parse(localStorage.getItem(KEY)||'null'); if(j) S = merge(D(), j); if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; }catch(e){}
+  try{ const j = raw || JSON.parse(localStorage.getItem(KEY)||'null'); if(j){ const old=!j.prog; S = merge(D(), j); if(old){ const top=S.tk.lastIndexOf(1); TICKETS.forEach(t=>{ if(t.lv<top||(S.tkN||S.tn)[t.id]) S.won[t.id]=1; }); LV.forEach((l,i)=>{ if(i<top) S.jk[i]=l.jackpots; }); } } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; }catch(e){}
   return S;
 }
 function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]) merge(a[k],b[k]); else if(b[k]!=null) a[k]=b[k]; } return a; }
@@ -156,7 +164,7 @@ export const U = id => S.upg[id]||0;
 export const P = id => S.perks[id]||0;
 export function winP(l){ return Math.min(.82, .4+.42*(1-Math.exp(-l/22))); }
 export function goldP(l){ return .01+.01*l; }
-export function sharpAt(l){ return Math.max(.36,.6-.022*l); }
+export function sharpAt(l){ return Math.max(.7,.92-.011*l); }
 export function power(l){ return 1.24**l; }
 function pct(x){ return (x*100).toFixed(x<.1?1:0)+'%'; }
 function fx(x){ return x<100? (x<10?+x.toFixed(2):Math.round(x))+'×' : fmtN(x)+'×'; }
@@ -175,10 +183,10 @@ export const crewMax = i => Math.max(0,Math.floor(Math.log(S.money*.15/(CREW[i].
 // each ticket gets better the more of it you scratch
 export const TMILES=[10,25,50,100,200,400,800,1600];
 export const masteryLv = id => TMILES.filter(x=>(S.tn[id]||0)>=x).length;
-export const mastery = id => 1.25**masteryLv(id);
+export const mastery = id => 1.15**masteryLv(id);
 export const collected = () => TICKETS.filter(t=>S.got[t.id]).length;
-export const setMult = () => 1+.03*collected();
-export const ticketMult = id => 1.15**U('payout')*mastery(id)*setMult()*Math.sqrt(globalMult())*(frenzyOn()?Math.sqrt(fren.mult):1);
+export const setMult = () => 1+.02*collected();
+export const ticketMult = id => 1.1**U('payout')*mastery(id)*setMult()*globalMult()**.4*(frenzyOn()?Math.sqrt(fren.mult):1);
 export const comboMult = () => 1+.04*U('combo')*Math.min(S.st.streak,25);
 export const upgCost = id => { const u=UPG.find(x=>x.id===id); return u.base*u.g**U(id); };
 export const pickupVal = () => 1.7**U('street')+income()*.1;
@@ -205,7 +213,7 @@ export function prestige(share=1){
   const k=Math.floor(karmaGain()*share); S.karma+=k; S.karmaAll+=k; S.resets++;
   const keep=P('loyal')*10;
   S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; if(P('bot')) S.upg.robo=P('bot');
-  S.tk=[1,0,0,0,0,0,0,0,0,0]; S.tn={}; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
+  S.tk=[1,0,0,0,0,0,0,0,0,0]; S.tn={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
   S.casino=false; S.games={wheel:true}; S.run=0; S.st.streak=0;
   S.pend=0; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
   save(); return k;
@@ -222,7 +230,7 @@ export const ACH = [
   ['str12','On Fire','Win 12 in a row',()=>S.st.bestStreak>=12],
   ['gold','All That Glitters','Find a golden ticket',()=>S.st.golden>=1],
   ['gold50','Midas','Find 50 golden tickets',()=>S.st.golden>=50],
-  ['jack','Jackpot!','Hit a 500× prize',()=>S.st.jackpots>=1],
+  ['jack','Jackpot!','Hit a jackpot',()=>S.st.jackpots>=1],
   ['hire','Delegation','Hire someone',()=>S.crew.some(n=>n)],
   ['fam','Small Business','Hire 5 different people',()=>S.crew.filter(n=>n).length>=5],
   ['all','Full House','Hire everyone',()=>S.crew.every(n=>n)],
