@@ -39,6 +39,7 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/homes.js` | The seven 3D homes |
 | `js/people.js` | Crew room and closet |
 | `js/casino.js` | The casino floor and its games |
+| `js/house.js` | How hard the casino leans on you early on |
 | `js/gfx.js` | Renderer, materials, particles, coins, characters |
 | `js/main.js` | Menus, HUD, events, main loop |
 
