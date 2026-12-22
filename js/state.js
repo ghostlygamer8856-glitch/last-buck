@@ -2,15 +2,15 @@
 // price levels. Unlocking a level unlocks every ticket on that catalog page
 export const LV = [
   { name:'Corner Store', price:1, unlock:0 },
-  { name:'Gas Station', price:5, unlock:45 },
-  { name:'Truck Stop', price:40, unlock:1.2e3 },
-  { name:'Bowling Alley', price:400, unlock:4e4 },
-  { name:'Old West', price:6e3, unlock:1.6e6 },
-  { name:'Boardwalk', price:1e5, unlock:5e7 },
-  { name:'Treasure Isle', price:2.5e6, unlock:2e9 },
-  { name:'Launch Pad', price:1e8, unlock:1.5e11 },
-  { name:'Deep Space', price:6e9, unlock:2e13 },
-  { name:'The Vault', price:1e12, unlock:5e15 },
+  { name:'Gas Station', price:10, unlock:80 },
+  { name:'Truck Stop', price:50, unlock:2e3 },
+  { name:'Bowling Alley', price:500, unlock:5e4 },
+  { name:'Old West', price:8e3, unlock:4e6 },
+  { name:'Boardwalk', price:2e5, unlock:4e8 },
+  { name:'Treasure Isle', price:1e7, unlock:8e10 },
+  { name:'Launch Pad', price:1e9, unlock:3e13 },
+  { name:'Deep Space', price:2e11, unlock:2e16 },
+  { name:'The Vault', price:1e14, unlock:3e19 },
 ];
 export const TICKETS = [
   { id:"penny", name:"Penny Pincher", lv:0, mode:"match6", bg:["#c9622f","#8f3414"], ink:"#fff3d6", pop:"#ffd21f", font:"Luckiest Guy", icon:"penny", tag:"Match 3 to win", foil:"#c9ced6" },
@@ -46,12 +46,15 @@ export const TICKETS = [
   { id:"pharaoh", name:"Pharaoh's Curse", lv:6, mode:"curse", bg:["#d9a63a","#3a1f05"], ink:"#1a1220", pop:"#3dffb0", font:"Rye", icon:"temple", tag:"Match 3. Red ones cost you", foil:"#a88a4a", pay:4, risky:true },
   { id:"cosmic", name:"Cosmic Debt", lv:8, mode:"debt", bg:["#5a0f6e","#0a0214"], ink:"#ffffff", pop:"#ff4f6a", font:"Bungee", icon:"planet", tag:"Red boxes subtract. Add it up", foil:"#5f4a7a", pay:5, risky:true },
 ];
-TICKETS.sort((a,b)=>a.lv-b.lv);
+
 // high rollers: rarer wins, much bigger prizes
 for(const [id,pay,odds] of [['dice',3,.42],['poker',4,.32],['neon',5,.26],['royal',8,.17],['alien',8,.17],['last',20,.08]]) Object.assign(TICKETS.find(t=>t.id===id),{pay,odds});
 // how thick the coat is on each price level. 1 comes off in one pass with a new coin
 export const COAT=[1,1.15,1.5,2,2.7,3.6,4.8,6.4,8.5,12];
-TICKETS.forEach(t=>{ t.price=LV[t.lv].price; t.coat=COAT[t.lv]*(t.risky?1.25:1)*(t.pay>4?1.3:1); });
+// each page has cheap and expensive tickets. This is times the page price
+const COST={tictac:2,fruit:5,bingo:1.5,dice:2,party:1.5,poker:2,devil:5,word:1.5,beat:2,haunt:1.5,hit21:2,iou:5,temple:1.5,neon:2.5,tide:1.5,royal:2.5,pharaoh:5,fuel:1.5,vault:2,alien:2.5,cosmic:5,last:5};
+TICKETS.forEach(t=>{ t.price=LV[t.lv].price*(COST[t.id]||1); t.coat=COAT[t.lv]*(t.risky?1.25:1)*(t.pay>4?1.3:1); });
+TICKETS.sort((a,b)=>a.lv-b.lv||a.price-b.price);
 export const tk = id => TICKETS.find(t=>t.id===id)||TICKETS[0];
 // prize multiples of the ticket price and how common each is among winners
 export const TIERS = [[1,.40],[2,.30],[3,.15],[5,.09],[10,.045],[50,.012],[500,.0015]];
@@ -151,9 +154,9 @@ export function wipe(){ S=D(); try{ localStorage.removeItem(KEY);}catch(e){} }
 /* ---------- formulas ---------- */
 export const U = id => S.upg[id]||0;
 export const P = id => S.perks[id]||0;
-export function winP(l){ return Math.min(.85, .45+.4*(1-Math.exp(-l/22))); }
+export function winP(l){ return Math.min(.82, .4+.42*(1-Math.exp(-l/22))); }
 export function goldP(l){ return .01+.01*l; }
-export function sharpAt(l){ return Math.max(.4,.7-.03*l); }
+export function sharpAt(l){ return Math.max(.36,.6-.022*l); }
 export function power(l){ return 1.24**l; }
 function pct(x){ return (x*100).toFixed(x<.1?1:0)+'%'; }
 function fx(x){ return x<100? (x<10?+x.toFixed(2):Math.round(x))+'×' : fmtN(x)+'×'; }

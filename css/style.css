@@ -197,3 +197,8 @@ h2,h3,p{margin:0}
 
 /* short screens: give the ticket the room */
 @media(max-height:740px){.dock.scr .ctl{gap:5px}.dock.scr .opts .tog{min-height:30px}.dock.scr{gap:5px 8px}.dock.scr .btn{min-height:46px}.dock.scr{grid-template-columns:minmax(0,1fr) 78px}.shredb{height:78px}.tix canvas{width:42px}.tix{width:52px;font-size:13px}.tix.cat>div{width:42px;height:58px;font-size:12px}.tix.cat .ic{width:20px;height:20px}#nav button{height:50px}.sheet{height:50vh}#hud .cash b{font-size:30px}}
+
+/* while a ticket is out, the ticket gets the screen */
+#app.play .dock.scr .strip{display:none}#app.play .dock.scr{padding-bottom:8px}
+.dock.scr .opts{flex-wrap:nowrap;overflow:hidden}.dock.scr .opts .tog{flex:none;padding:0 11px}.mast{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags .cost{background:var(--ink);color:#fff}

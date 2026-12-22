@@ -14,13 +14,13 @@ export function initGfx(canvas){
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.toneMapping=THREE.NeutralToneMapping; renderer.toneMappingExposure=1.02;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  resize(); addEventListener('resize',resize);
+  resize(); addEventListener('resize',resize); new ResizeObserver(()=>{ const a=document.getElementById('app'); if(a.clientWidth!==W||a.clientHeight!==H) dispatchEvent(new Event('resize')); }).observe(document.getElementById('app'));
   const pm=new THREE.PMREMGenerator(renderer), e=new THREE.Scene(); e.background=new THREE.Color('#1b1d26');
   const strip=(col,i,w,h,x,y,z)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(i),side:2})); m.position.set(x,y,z); m.lookAt(0,0,0); e.add(m); };
   strip('#fff4e0',9,5,2.4,0,7,2); strip('#cfe2ff',5,2,6,-7,2,2); strip('#ffd9b8',5,2,6,7,2,1); strip('#ffffff',3.5,9,1,0,2.5,8); strip('#ff9ad0',2,3,3,-5,1,-7); strip('#9ad8ff',2,3,3,5,2,-7); strip('#8a7a68',.8,14,14,0,-6,0);
   envTex=pm.fromScene(e,.03).texture; pm.dispose();
 }
-export function resize(){ W=innerWidth||390; H=innerHeight||844; renderer.setPixelRatio(Math.min(devicePixelRatio||1, S.set.hq?2:1.25)); renderer.setSize(W,H,false); }
+export function resize(){ const a=document.getElementById('app'); W=a.clientWidth||innerWidth||390; H=a.clientHeight||innerHeight||844; renderer.setPixelRatio(Math.min(devicePixelRatio||1, S.set.hq?2:1.25)); renderer.setSize(W,H,false); }
 
 /* a World is one 3D place with its own scene, camera and input */
 export class World{
