@@ -2,7 +2,7 @@
 import { THREE,V,rnd,pick,lerp,clamp,World,Bits,DUST,makeCoin,tween,wait,ease,ray,toScreen,tex,cv,mat,gold,chrome,box,cyl,grp,mesh,halo,view,W,H } from './gfx.js';
 import * as G from './state.js';
 import { buildHome } from './homes.js';
-import { MODES } from './modes.js';
+import { MODES, soFar } from './modes.js';
 import { TW,TH,FS,face,foil,foilCell,drawCell,stamp,thumb } from './ticket-art.js';
 import { PW,PH,makeTicketGeo,foilGeo,foilBump,backMat } from './ticket-mesh.js';
 import { Body,stepBodies,discShape,canShape,slabShape } from './physics.js';
@@ -62,7 +62,7 @@ async function load(g,late){ const sp=pace(), top=PH*1.5; g.visible=false; rail(
 const floor=[new THREE.Plane(new THREE.Vector3(0,1,0),-(BASE_H-.05))];
 function discard(t,hand=false){ rig.clip(0); t.hud=false; const g=t.g, far=PH/2+TC.y-BASE_H+.15; rail(g,0); t.slide=k=>rail(g,-far*k); g.traverse(m=>{ if(m.isMesh) [].concat(m.material).forEach(z=>{ z.clippingPlanes=floor; z.needsUpdate=true; }); }); return terminal.feed(t,hand,()=>drop(t),pace()); }
 const pace=()=>roboOn()?Math.min(3,1.3+U('robo')*.14):S().auto?1.4:1;
-export function shred(hand=true){ if(busy||!T) return; if(T.ready&&!T.done&&!T.d.risky){ terminal.refuse(); toast('That one is a winner','Press Redeem before you shred it','cash'); return; } if(!T.done&&!(T.d.risky&&(T.ready||T.n>=1))){ terminal.idle(); if(T.opened||T.hits) toast('Finish scratching first','Then you can shred it',T.d.icon); return; }
+export function shred(hand=true){ if(busy||!T) return; if(!T.done){ terminal.refuse(); const n=left(); toast('Not finished yet',`${n} box${n>1?'es':''} left to scratch`+(liveReady()&&worth()>0?', or sell it now':''),T.d.icon); return; }
   if(T.pend>0&&!T.d.risky){ terminal.refuse(); toast('That one is a winner','Press Redeem before you shred it','cash'); spring(); return; }
   const s=S(); if(T.d.risky&&(T.pend<0||T.ready&&T.net<0)) s.st.dodged=(s.st.dodged||0)+1; if(T.pend>0){ floatText(terminal.spot().x-60,terminal.spot().y-80,'That was worth '+$(T.pend)); } if(!T.done){ s.st.tickets++; s.tn[T.d.id]=(s.tn[T.d.id]||0)+1; } const lost=!(T.pend>0)?T.d.price:0;
   s.pend=0; const t=T; T=null; carry=null; nextT=0; clearBanner(); win=0; hold=1.8; note=lost?{v:-lost}:null; discard(t,hand); dropCoin(); G.checkAch(); refresh(); if((s.auto||roboOn())&&canAfford()) nextT=.55/pace(); }
@@ -80,7 +80,7 @@ const radius=()=>47*(1+.1*U('size')); // ticket pixels. The coin model is sized 
 const bite=()=>clamp(G.power(U('sharp'))/T.d.coat,.16,1);
 function brush(){ if(!brushes) brushes=[0,1,2,3].map(()=>cv(128,128,c=>{ c.fillStyle='#000'; c.beginPath(); for(let a=0;a<44;a++){ const r=54+rnd(-7,7),t=a/44*6.283; c[a?'lineTo':'moveTo'](64+Math.cos(t)*r,64+Math.sin(t)*r); } c.fill(); for(let k=0;k<30;k++){ const t=rnd(6.283),r=rnd(50,63); c.beginPath(); c.arc(64+Math.cos(t)*r,64+Math.sin(t)*r,rnd(1,3.5),0,7); c.fill(); } })); return pick(brushes); }
 function rub(a,b,quiet){ const M=mode(), r=radius(), c=T.fx, dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy), n=Math.max(1,Math.ceil(L/(r*.42))), pw=bite(), add=pw>=1?1:pw*.35; let hit=false; T.hits=1; c.save(); c.globalCompositeOperation='destination-out'; c.globalAlpha=pw>=1?1:Math.max(.12,pw*.5); c.scale(FS,FS);
-  for(let i=1;i<=n;i++){ const x=a.x+dx*i/n,y=a.y+dy*i/n; for(const k of T.cells){ if(!k.open&&M.ok&&!M.ok(T,k)&&!quiet&&x>k.x&&x<k.x+k.w&&y>k.y&&y<k.y+k.h&&t0-lockT>1.6){ lockT=t0; sfx.no(); floatText(sx,sy-46,'Locked. Start lower'); } if(k.open||(M.ok&&!M.ok(T,k))||x<k.x-r||x>k.x+k.w+r||y<k.y-r||y>k.y+k.h+r) continue; let any=0; for(let q=0;q<49;q++) if(k.mask[q]<1){ const px=k.x+k.w*((q%7)+.5)/7, py=k.y+k.h*((q/7|0)+.5)/7; if((px-x)**2+(py-y)**2<r*r){ const was=k.mask[q]; k.mask[q]=Math.min(1,was+add); k.hit+=k.mask[q]-was; any=1; } } c.save(); c.beginPath(); c.rect(k.x-6,k.y-6,k.w+12,k.h+12); c.clip(); c.translate(x,y); c.rotate(rnd(6.283)); c.drawImage(brush(),-r*1.14,-r*1.14,r*2.28,r*2.28); c.restore(); if(any) hit=true; } }
+  for(let i=1;i<=n;i++){ const x=a.x+dx*i/n,y=a.y+dy*i/n; for(const k of T.cells){ if(!k.open&&M.ok&&!M.ok(T,k)&&!quiet&&x>k.x&&x<k.x+k.w&&y>k.y&&y<k.y+k.h&&t0-lockT>1.6){ lockT=t0; sfx.no(); floatText(sx,sy-46,k.r<4-T.n?'Locked. Start lower':'You already picked here'); } if(k.open||(M.ok&&!M.ok(T,k))||x<k.x-r||x>k.x+k.w+r||y<k.y-r||y>k.y+k.h+r) continue; let any=0; for(let q=0;q<49;q++) if(k.mask[q]<1){ const px=k.x+k.w*((q%7)+.5)/7, py=k.y+k.h*((q/7|0)+.5)/7; if((px-x)**2+(py-y)**2<r*r){ const was=k.mask[q]; k.mask[q]=Math.min(1,was+add); k.hit+=k.mask[q]-was; any=1; } } c.save(); c.beginPath(); c.rect(k.x-6,k.y-6,k.w+12,k.h+12); c.clip(); c.translate(x,y); c.rotate(rnd(6.283)); c.drawImage(brush(),-r*1.14,-r*1.14,r*2.28,r*2.28); c.restore(); if(any) hit=true; } }
   c.restore(); T.ot.needsUpdate=true;
   if(hit){ const p=world(b.x,b.y,.05), fl=S().eq.flakes, cc=fl==='foil'?(T.golden?DUST.gold:[T.d.foil,T.d.foil,'#ffffff','#8f96a3']):DUST[fl]; for(let i=0;i<(pw<.5?2:3);i++){ const q=rnd(6.283); bits.add(p.x+Math.cos(q)*r/TW*PW*.9,p.y+Math.sin(q)*r/TW*PW*.9,p.z,{vx:rnd(-.9,.9)-dx*.004,vy:rnd(.1,1.6),vz:rnd(.4,1.5),s:rnd(.025,.075),life:rnd(1.6,3.4),color:pick(cc),g:7}); } if(!quiet&&Math.random()<.35) buzz(pw<.5?9:5); }
   const th=G.sharpAt(U('sharp'))*49; for(const k of T.cells) if(!k.open&&k.hit>=th){ open(k); if(!T||T.done) return hit; } return hit; }
@@ -88,21 +88,26 @@ function clearCell(k){ T.fx.save(); T.fx.scale(FS,FS); T.fx.clearRect(k.x-5,k.y-
 const mark=(k,v=1)=>drawCell(T.fc.getContext('2d'),k,v);
 function open(k){ const M=mode(), d=T.d; k.open=true; T.opened++; clearCell(k); const p=world(k.x+k.w/2,k.y+k.h/2,.05); bits.burst(p,7,DUST[S().eq.flakes]||DUST.foil,{pow:2.2,size:.7}); buzz(12); let pop=0;
   if(M.onOpen&&M.onOpen(T,k,T.fc.getContext('2d'))){ pop=3+T.opened; T.ft.needsUpdate=true; }
-  if(M.live){ const r=M.step(T,k); if(r==='bust'){ mark(k,2); T.ft.needsUpdate=true; T.cells.forEach(clearCell); bits.burst(p,60,['#ff6a1f','#ffd21f','#2b2b33','#e5202e'],{pow:6,size:1.4}); w.shake=.6; sfx.boom(); buzz([60,40,120]); finish(0,M.bustMsg); return; }
-    if(k.good||!d.risky&&!k.neg) mark(k); T.ft.needsUpdate=true; sfx[k.neg?'no':'pop']((T.n||1)*2); if(d.mode==='climb'){ T.cells.filter(c=>c.r===k.r&&c!==k).forEach(c=>{ c.open=true; clearCell(c); }); T.fx.save(); T.fx.scale(FS,FS); T.cells.filter(c=>M.ok(T,c)&&!c.open).forEach(c=>{ T.fx.clearRect(c.x-4,c.y-4,c.w+8,c.h+8); foilCell(T.fx,d,c,T.golden,S().eq.foil,false); }); T.fx.restore(); T.ot.needsUpdate=true; } if(r==='full'){ finish(M.value(T)); return; } refresh(); return; }
-  if(k.v!==undefined){ const same=T.cells.filter(q=>q.open&&q.v===k.v); if(same.length===2){ same.forEach(q=>mark(q,k.neg?2:1)); T.ft.needsUpdate=true; T.tease=true; } if(same.length>1) pop=same.length*3; } if(k.good){ pop=Math.max(pop,6); mark(k); T.ft.needsUpdate=true; } sfx.pop(pop);
-  if(T.opened===T.cells.length) finish(worth());
-  else if(M.early&&!T.ready&&T.win.length&&T.win.every(q=>q.open)){ T.ready=true; const c=T.fc.getContext('2d'); T.win.forEach(q=>drawCell(c,q,q.neg?2:1)); T.ft.needsUpdate=true; if(!d.risky) S().pend=T.m*T.unit; sfx.pop(9); sfx.pop(12); buzz(30); refresh(); } }
-const worth=()=>{ const M=mode(); return M.live?M.value(T):T.net!==undefined?T.net:T.m; };
+  // Push-your-luck tickets: the run can end early, but the ticket is only finished when every box is scratched
+  if(M.live&&!T.over){ const r=M.step(T,k), last=T.n; if(r==='bust'){ mark(k,2); T.over={v:0,bust:1}; bits.burst(p,60,['#ff6a1f','#ffd21f','#2b2b33','#e5202e'],{pow:6,size:1.4}); w.shake=.6; sfx.boom(); buzz([60,40,120]); banner(M.bustMsg,'','lose'); const t=T; setTimeout(()=>{ if(T===t&&!t.done) clearBanner(); },1000); }
+    else { if(k.good||!d.risky&&!k.neg) mark(k); sfx[k.neg?'no':'pop']((T.n||1)*2); if(r==='full'){ T.over={v:M.value(T)}; if(T.over.v>0){ if(!d.risky) S().pend=T.over.v*T.unit; sfx.pop(12); buzz(30); } } } T.ft.needsUpdate=true;
+    if(M.dim){ T.fx.save(); T.fx.scale(FS,FS); T.cells.filter(c=>!c.open&&(T.over?c.r<4-last:M.ok(T,c))).forEach(c=>{ T.fx.clearRect(c.x-4,c.y-4,c.w+8,c.h+8); foilCell(T.fx,d,c,T.golden,S().eq.foil,false); }); T.fx.restore(); T.ot.needsUpdate=true; } }
+  else { if(k.v!==undefined){ const same=T.cells.filter(q=>q.open&&q.v===k.v); if(same.length===2){ same.forEach(q=>mark(q,k.neg?2:1)); T.ft.needsUpdate=true; T.tease=true; } if(same.length>1) pop=same.length*3; } if(k.good){ pop=Math.max(pop,6); mark(k); T.ft.needsUpdate=true; } sfx.pop(pop); }
+  if(!left()){ finish(worth()); return; }
+  // a match: from here you can sell it, or keep going
+  if(!M.live){ const v=soFar(T); if(v!==(T.found||0)){ T.found=v; T.ready=true; const c=T.fc.getContext('2d'); T.win.forEach(q=>{ if(q.open) drawCell(c,q,q.neg?2:1); }); T.ft.needsUpdate=true; if(!d.risky) S().pend=v*T.unit; sfx.pop(9); sfx.pop(12); buzz(30); } }
+  refresh(); }
+const left=()=>T.cells.length-T.opened;
+const worth=()=>{ const M=mode(); return T.over?T.over.v:M.live?M.value(T):soFar(T); };
 
 /* ---------- finishing, redeeming, losing ---------- */
-function finish(x,msg){ const s=S(), t=T, M=mode(); t.done=true; t.mult=x; const c=t.fc.getContext('2d'); t.cells.forEach(k=>{ k.open=true; }); if(t.d.mode==='pick'){ t.fx.clearRect(0,0,TW,TH); t.ot.needsUpdate=true; }
+function finish(x){ const s=S(), t=T, M=mode(); t.done=true; t.mult=x; const c=t.fc.getContext('2d'); const seen=t.win.filter(k=>k.open); t.cells.forEach(k=>{ k.open=true; });
   s.st.tickets++; const id=t.d.id; s.tn[id]=(s.tn[id]||0)+1; const lv=G.TMILES.indexOf(s.tn[id]); if(lv>=0) setTimeout(()=>toast(t.d.name+' mastery '+(lv+1),'Pays 15% more',t.d.icon),900); drag=null; scratchSnd(0); dropCoin();
   let v=x*t.unit; if(v>0){ s.st.streak++; s.st.bestStreak=Math.max(s.st.bestStreak,s.st.streak); s.st.wins++; v*=G.comboMult(); } else s.st.streak=0;
-  if(x!==0){ t.pend=v; if(v>0) s.pend=v; t.win.forEach(k=>drawCell(c,k,k.neg?2:1)); t.ft.needsUpdate=true; if(t.d.risky) sfx.pop(4); else { sfx.pop(9); sfx.pop(12); buzz(30); const p=t.g.position.clone(); p.z+=.4; bits.burst(p,16,DUST.gold,{pow:3}); } }
-  else { t.pend=0; if(!msg) sfx.lose(); else banner(msg,'','lose'); note=msg?'That one is done for.':t.tease?'One box away.':pick(QUIP); c.fillStyle='rgba(30,28,36,.4)'; c.fillRect(0,0,TW,TH); t.ft.needsUpdate=true; }
+  if(x!==0){ t.pend=v; if(v>0) s.pend=v; seen.forEach(k=>drawCell(c,k,k.neg?2:1)); t.ft.needsUpdate=true; if(t.d.risky) sfx.pop(4); else { sfx.pop(9); sfx.pop(12); buzz(30); const p=t.g.position.clone(); p.z+=.4; bits.burst(p,16,DUST.gold,{pow:3}); } }
+  else { t.pend=0; sfx.lose(); note=t.over?'That one is done for.':t.tease?'One box away.':pick(QUIP); c.fillStyle='rgba(30,28,36,.4)'; c.fillRect(0,0,TW,TH); t.ft.needsUpdate=true; }
   nextT=s.auto||roboOn()?(x?.75:.7)/(1+U('robo')*.12*(roboOn()?1:0)):0; G.checkAch(); refresh(); }
-const liveReady=()=>{ const M=mode(); return T&&!T.done&&T.ready||T&&!T.done&&M.live&&(M.min?T.n>=M.min:M.value(T)>0); };
+const liveReady=()=>{ if(!T||T.done) return false; const M=mode(); return (T.over||!M.live||!M.min||T.n>=M.min)&&worth()!==0; };
 export async function redeem(){ if(busy||!T) return; const s=S(), M=mode(); if(liveReady()){ const x=worth(); finish(x); clearBanner(); if(!T||!T.pend) return; } if(!T.done||!T.pend) return; const t=T, v=t.pend, sp=pace(); busy=true; nextT=0; if(drag) letGo(); terminal.press('main'); refresh(); scanV=0; const sign=v<0?'−':'+';
   // the laser reads the ticket and the numbers climb with it
   await rig.scan(sp,k=>{ scanV=k; say(['SCANNING',Math.round(k*100)+'%','cyan'],['REDEEM',sign+$(Math.abs(v)*k),v<0?'red':'green',true],'cyan'); }); t.pend=0; s.pend=0; const id=t.d.id; terminal.flash();
@@ -135,7 +140,7 @@ function move(x,y){ if(drag==='grab'){ if(!T||T.done) grab(x,y); return; } if(dr
 function up(x,y){ if(drag==='ticket'){ if(carry){ if(terminal.near(carry.x,carry.y)){ terminal.heat(0); if(T.pend>0&&!T.d.risky) shred(true); else { const t=T; carry=null; busy=true; seat(.16).then(()=>{ busy=false; if(T===t) shred(true); }); } } else spring(); } else if(T&&T.done&&!busy){ if(T.pend) { if(!T.d.risky) redeem(); } else if(canAfford()) deal(); } drag=null; carry=null; return; } letGo(); }
 
 const roboOn=()=>U('robo')>0&&S().robo;
-function roboStep(dt){ if(!T||T.done||busy||drag) return; const d=T.d, M=mode(); if(T.ready||M.live&&M.bot(T)&&liveReady()){ if(worth()>0) redeem(); else shred(false); return; } if(!robo||robo.k.open||(M.ok&&!M.ok(T,robo.k))){ const k=T.cells.filter(c=>!c.open&&(!M.ok||M.ok(T,c))); if(!k.length) return; const c=M.live?pick(k):k[0]; robo={k:c,p:0,at:robo?robo.at:{x:c.x,y:c.y+c.h}}; } let left=800*(1+.42*U('robo'))*dt; const k=robo.k, r=radius(), rows=Math.max(1,Math.ceil(k.h/(r*1.5)));
+function roboStep(dt){ if(!T||T.done||busy||drag) return; const d=T.d, M=mode(); if(liveReady()&&worth()>0&&(M.live?T.over||M.bot(T):worth()>=T.m)){ redeem(); return; } if(!robo||robo.k.open||(M.ok&&!M.ok(T,robo.k))){ const k=T.cells.filter(c=>!c.open&&(!M.ok||M.ok(T,c))); if(!k.length) return; const c=M.live?pick(k):k[0]; robo={k:c,p:0,at:robo?robo.at:{x:c.x,y:c.y+c.h}}; } let left=800*(1+.42*U('robo'))*dt; const k=robo.k, r=radius(), rows=Math.max(1,Math.ceil(k.h/(r*1.5)));
   while(left>0&&!k.open&&T&&!T.done){ const row=robo.p>>1, end=robo.p%2, y=k.y+k.h*(Math.min(row%rows,rows-1)+.5)/rows, x=(row+end)%2?k.x+k.w-r*.3:k.x+r*.3; const dx=x-robo.at.x,dy=y-robo.at.y,L=Math.hypot(dx,dy)||1, m=Math.min(left,L), n={x:robo.at.x+dx/L*m,y:robo.at.y+dy/L*m}; rub(robo.at,n,true); if(!T||T.done) return; robo.at=n; left-=Math.max(m,1); if(m>=L-.01) robo.p++; } speed=lerp(speed,4,.3); scratching=.12; }
 
 function update(dt,t){ t0=t; w.tickHome(t,dt); ensureCoin(); if(hold>0&&!T&&!busy&&(hold-=dt)<=0){ frame(false); rig.up(0); refresh(); } rig.step(dt,TC,TILT); const held=T&&!T.done&&!T.hud;
@@ -168,7 +173,9 @@ export function catalog(){ if(document.querySelector('.catalog')) return; sfx.ta
   $q('#app').append(box); busyQ=false; draw(); if(here) body.scrollTop=here.offsetTop-body.offsetTop-6; }
 function refresh(){ if(!dock) return; $q('#app').classList.toggle('play',!!T||hold>0); const s=S(), d=tk(s.sel), can=s.money>=d.price, M=mode(); let scr, key, btn=['shred','SHRED','red',false], tone='cyan';
   if(!busy||!T||!T.done){
-    if(T&&!T.done){ const ok=liveReady(), v=T.ready||M.live&&T.n?worth()*T.unit*(worth()>0?G.comboMult():1):0; tone=v>0?'green':v<0?'red':'cyan'; key=['REDEEM',val(v),v<0?'red':'green',ok]; scr=T.ready?(v<0?['BAD MATCH','Shred it, or pay up.','red']:['MATCH','Redeem now or finish the ticket.','green']):M.live&&T.n?['LIVE VALUE',M.next(T),tone]:bite()<.4?['THICK COAT','Keep rubbing, or get a sharper edge.','cyan']:roboOn()&&!drag?['BOT ACTIVE','You can help it.','cyan']:['READING',s.st.tickets<3&&!M.live?'Drag your coin over the silver boxes.':T.d.tag,'cyan']; if(T.d.risky&&(T.ready||T.n)) btn[3]=v<0; }
+    if(T&&!T.done){ const ok=liveReady(), v=ok||M.live&&T.n?worth()*T.unit*(worth()>0?G.comboMult():1):0, n=left(), rest=`${n} box${n>1?'es':''} left`; tone=v>0?'green':v<0?'red':'cyan'; key=ok||!v?['SELL',val(v),v<0?'red':'green',ok]:['SELL',val(v),'cyan',false];
+      if(T.over&&!v){ tone='red'; key=['LOST','−'+$(T.d.price),'red',false]; }
+      scr=T.over?(v?['LOCKED IN',`Sell it, or see what was in the last ${n}.`,'green']:[T.over.bust?'BUSTED':'NO LUCK',rest+' to scratch.','red']):M.live&&T.n?['LIVE VALUE',M.next(T),tone]:ok?(v<0?['BAD MATCH',`Do not sell. ${rest}, then shred.`,'red']:['MATCH',`Sell now, or keep going. ${rest}.`,'green']):bite()<.4&&!T.opened?['THICK COAT','Keep rubbing, or get a sharper edge.','cyan']:[rest.toUpperCase(),s.st.tickets<3&&!M.live?'Drag your coin over the silver.':T.opened?'No match yet.':T.d.tag,'cyan']; }
     else if(T&&T.pend){ const v=T.pend; tone=v<0?'red':'green'; key=['REDEEM',val(v),tone,true]; scr=v<0?['NEGATIVE','Redeeming this costs you. Shred it.','red']:[s.st.streak>2?s.st.streak+' IN A ROW':'WINNER',net(v-T.d.price),'green']; btn[3]=v<0; }
     else if(T){ tone='red'; scr=['NO WIN',(typeof note==='string'?note+' ':'')+(can?'Tap for the next one, '+$(d.price)+'.':'Shred it.'),'red']; key=['LOST','−'+$(T.d.price),'red',can]; btn[3]=true; }
     else { const last=note&&note.v!==undefined?note.v:null; if(last<0) tone='red'; else if(last>0) tone='green'; scr=can?[win?'PAID '+val(win):last<0?'LOST −'+$(-last):'READY',win?'Double it or lose it?':d.name+' is next.',win?'green':last<0?'red':'cyan']:['LOW FUNDS',`Need ${$(Math.ceil((d.price-s.money)*100)/100)} more. Tap the junk.`,'red']; if(!can) tone='red'; key=['BUY TICKET',$(d.price),'cyan',can]; if(win) btn=['2×','OR ZERO','gold',true]; else btn[3]=false; }

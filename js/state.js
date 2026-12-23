@@ -219,7 +219,7 @@ export const U = id => S.upg[id]||0;
 export const P = id => S.perks[id]||0;
 export function winP(l){ return Math.min(.82, .4+.42*(1-Math.exp(-l/22))); }
 export function goldP(l){ return .01+.01*l; }
-export function sharpAt(l){ return Math.max(.7,.92-.011*l); }
+export function sharpAt(l){ return Math.max(.9,.95-.003*l); }
 export function power(l){ return 1.24**l; }
 function pct(x){ return (x*100).toFixed(x<.1?1:0)+'%'; }
 function fx(x){ return x<100? (x<10?+x.toFixed(2):Math.round(x))+'×' : fmtN(x)+'×'; }
