@@ -80,8 +80,8 @@ addEventListener('keydown',e=>{ if(!started||e.target.tagName==='TEXTAREA') retu
 
 /* ---------- loop ---------- */
 let last=performance.now(), T=0, q1=0, q2=0; function step(dt,real=dt){ T+=dt; tweens(dt); if(started){ const v=G.income()*real; if(v>0) G.earn(v); hud(dt); if((q1+=dt)>.22){ q1=0; slow(); } if((q2+=dt)>6){ q2=0; G.save(); G.checkAch(); } if((cloverIn-=dt)<0){ cloverIn=(75+Math.random()*80)/(1+.25*G.P('magnet')); if(S().st.tickets>3) flyer(); } musicTick(); }
-  if(tab==='scratch'||tab==='shop'){ scratch.update(dt,T); terminal.update(dt,T); world=scratch.world; } else world.update(dt,T); }
-export const draw=()=>{ renderer.render(world.scene,world.cam); if(started&&tab==='scratch') terminal.render(); };
+  if(tab==='scratch'||tab==='shop'){ scratch.update(dt,T); terminal.update(dt,T,scratch.world); world=scratch.world; } else world.update(dt,T); }
+export const draw=()=>renderer.render(world.scene,world.cam);
 function loop(n){ const real=Math.min(2,(n-last)/1e3); last=n; if(!window.__hold){ step(Math.min(.05,real),real); draw(); } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 window.lastBuck={ G, go, step, draw, scratch, casino, buildStrip, layout };
