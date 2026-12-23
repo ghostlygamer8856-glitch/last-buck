@@ -6,7 +6,7 @@ export const ic=(name,px=28,cls='')=>h('img',{src:iconURL(name,96),width:px,heig
 export const setT=(e,t)=>{ if(e&&e.textContent!==t)e.textContent=t; };
 export const fxLayer=()=>$q('#fx');
 let floats=0;
-export function floatText(x,y,t,cls=''){ if(floats>24) return; floats++; const e=h('div.float',{textContent:t}); if(cls)e.classList.add(cls); e.style.left=x+'px';e.style.top=y+'px'; fxLayer().append(e); setTimeout(()=>{e.remove();floats--;},950); }
+export function floatText(x,y,t,cls=''){ if(floats>24) return; floats++; const e=h('div.float',{textContent:t}); if(cls)e.classList.add(...cls.split(' ')); e.style.left=x+'px';e.style.top=y+'px'; fxLayer().append(e); setTimeout(()=>{e.remove();floats--;},950); }
 // every message goes through one slim line under the cash, one at a time, so nothing covers the game
 const notes=[]; let noteOn=false;
 export function toast(title,sub='',icon='star'){ if(notes.length>3) notes.shift(); if(!notes.some(n=>n[0]===title)) notes.push([title,sub,icon]); if(!noteOn) showNote(); }

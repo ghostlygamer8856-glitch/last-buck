@@ -88,8 +88,6 @@ export const TICKETS = [
 
 // high rollers: rarer wins, much bigger prizes
 for(const [id,pay,odds] of [['dice',3,.42],['poker',4,.32],['neon',5,.26],['longshot',6,.22],['nova',10,.14],['royal',8,.17],['alien',8,.17],['last',20,.08]]) Object.assign(TICKETS.find(t=>t.id===id),{pay,odds});
-// how thick the coat is on each price level. 1 comes off in one pass with a new coin
-export const COAT=[1,1,1.15,1.3,1.5,2,2.4,2.8,3.3,3.9,4.6,5.5,6.6,8,10,13];
 export const PRICE={
   penny:1,tictac:3,fruit:8,gum:25,
   socks:30,quarters:60,spin:120,lint:250,
@@ -108,8 +106,33 @@ export const PRICE={
   hole:5e18,nova:3e19,alien:1.5e20,cosmic:6e20,
   laser:5e20,master:3e21,inf:2e22,last:1e23,
 };
-TICKETS.forEach(t=>{ t.price=PRICE[t.id]; t.coat=COAT[t.lv]*(t.risky?1.25:1)*(t.pay>4?1.3:1); });
+TICKETS.forEach(t=>t.price=PRICE[t.id]);
 TICKETS.sort((a,b)=>a.lv-b.lv||a.price-b.price);
+// How strong your coin has to be for each ticket. It climbs three levels a catalog, and a bit more inside it, so every few tickets ask for a sharper coin
+TICKETS.forEach(t=>{ const i=TICKETS.filter(q=>q.lv===t.lv).indexOf(t); t.need=Math.round(3*t.lv+i*.8+(t.risky?1:0)+(t.pay>4?1:0)); t.coat=1.25**t.need; t.luck=Math.round(2.25*t.lv+i*.7); });
+// a price partway through the ticket list, so upgrades cost what you can afford at the point where you need them
+const FIRST=[...Array(16)].map((_,i)=>TICKETS.find(t=>t.lv===i).price);
+export const priceAt=x=>{ x=Math.max(0,x); const i=Math.min(14,Math.floor(x)); return FIRST[i]*(FIRST[i+1]/FIRST[i])**(x-i); };
+
+/* ---------- coins: max out the edge and the size of the one you have, then trade up. The new one starts small, keeps its edge and can go further ---------- */
+export const COINS=[
+  { n:'Lucky Penny',    t:'1',  a:'#f0a06a', b:'#b8602c', ink:'#6b2f10', metal:1, rough:.34 },
+  { n:'Buffalo Nickel', t:'5',  a:'#e4e8ee', b:'#8f97a5', ink:'#4c5260', metal:1, rough:.3 },
+  { n:'Silver Dollar',  t:'1$', a:'#ffffff', b:'#aab4c4', ink:'#5a6478', metal:1, rough:.16 },
+  { n:'Brass Token',    t:'B',  a:'#ffe08a', b:'#b07a1c', ink:'#5f3d06', metal:1, rough:.26 },
+  { n:'Gold Eagle',     t:'50', a:'#fff0a8', b:'#e8a010', ink:'#7a4800', metal:1, rough:.12 },
+  { n:'Platinum Disc',  t:'Pt', a:'#ffffff', b:'#9fc0d8', ink:'#33536b', metal:1, rough:.07 },
+  { n:'Emerald Coin',   t:'E',  a:'#a8ffd0', b:'#0a9a5a', ink:'#02442a', metal:.15, rough:.06, gem:1 },
+  { n:'Ruby Coin',      t:'R',  a:'#ffb0b8', b:'#d30f36', ink:'#560313', metal:.15, rough:.06, gem:1 },
+  { n:'Diamond Coin',   t:'D',  a:'#ffffff', b:'#7fdcff', ink:'#1a6d94', metal:.1, rough:.02, gem:1, shine:1 },
+  { n:'Star Coin',      t:'★',  a:'#fff2a0', b:'#a04dff', ink:'#26005e', metal:.4, rough:.04, gem:1, shine:2 },
+];
+export const EDGE_STEP=5, SIZE_MAX=5;
+export const edgeCap=()=>EDGE_STEP*(S.coin+1);
+export const coinCost=t=>9*priceAt(EDGE_STEP*t/3);
+export const coinMaxed=()=>U('sharp')>=edgeCap()&&U('size')>=SIZE_MAX;
+export function tradeUp(){ if(!COINS[S.coin+1]||!coinMaxed()||!spend(coinCost(S.coin+1))) return false; S.coin++; S.upg.size=0; return true; }
+export const coinWidth=(l=U('size'))=>(1+.05*S.coin)*(1+.12*l);
 export const page = lv => TICKETS.filter(t=>t.lv===lv);
 export const isJackpot = (d,mult) => mult*(d.pay||1)>=10; // a jackpot is 10 times the ticket price or more
 export const opened = d => { if(!S.tk[d.lv]) return false; const p=page(d.lv), i=p.indexOf(d); return i===0||(S.won[p[i-1].id]||0)>0; };
@@ -138,9 +161,9 @@ export const MILES = [10,25,50,100,150,200,250,300,400,500];
 export const UPG = [
   { id:'street', name:'Street Smarts',   desc:l=>`Pickups worth ${fx(1.7**l)}. Next ${fx(1.7**(l+1))}`, base:2, g:2.6, max:40, icon:'can' },
   { id:'payout', name:'Fine Print',      desc:l=>`All ticket prizes ${payMult(l).toFixed(2)}×. Next ${payMult(l+1).toFixed(2)}×`, base:8, g:2.7, max:200, icon:'cash' },
-  { id:'luck',   name:'Luck',            desc:l=>`Win chance: ${EDGE(l)}. Next: ${EDGE(l+1)}`, base:25, g:3.4, max:40, icon:'clover' },
-  { id:'size',   name:'Bigger Coin',     desc:l=>`Coin width ${100+l*10}%. Next ${110+l*10}%`, base:8, g:2.3, max:12, icon:'penny' },
-  { id:'sharp',  name:'Sharper Edge',    desc:l=>`Scratch power ${fx(power(l))}. Next ${fx(power(l+1))}. Thick coats need it`, base:25, g:2.7, max:20, icon:'star' },
+  { id:'luck',   name:'Luck',            desc:l=>{ const d=TICKETS.find(t=>t.id===S.sel)||TICKETS[0], w=q=>{ const v=winP(q,d)*100; return (v<10?v.toFixed(1):Math.round(v))+'%'; }; return `Luck ${l}. ${d.name} wants ${d.luck} and wins ${w(l)}. Next level: ${w(l+1)}`; }, cost:l=>5*priceAt((l+.6)/2.25), base:1, max:40, icon:'clover' },
+  { id:'sharp',  name:'Edge',            desc:l=>{ const d=TICKETS.find(t=>t.id===S.sel)||TICKETS[0]; return `Strength ${l}. ${d.name} needs ${d.need}`+(l<d.need?', so it scratches slowly':''); }, cost:l=>3*priceAt(l/3), get max(){ return edgeCap(); }, base:1, icon:'star', coin:1 },
+  { id:'size',   name:'Size',            desc:l=>`Width ${Math.round(coinWidth(l)*100)}%. Next ${Math.round(coinWidth(l+1)*100)}%`, cost:l=>1.6*priceAt((EDGE_STEP*S.coin+l)/3), get max(){ return SIZE_MAX; }, base:1, icon:'penny', coin:1 },
   { id:'golden', name:'Golden Touch',    desc:l=>`${pct(goldP(l))} of tickets are golden and pay 10×`, base:400, g:3.2, max:16, icon:'nugget' },
   { id:'combo',  name:'Hot Streak',      desc:l=>`Each win in a row adds ${l*4}%. Next ${(l+1)*4}%`, base:300, g:4, max:12, icon:'fire' },
   { id:'robo',   name:'Mini Chomper',    desc:l=>l?`Eats a ticket every ${miniSecs(l).toFixed(1)}s, tray holds ${miniCap(l)}. Next ${miniSecs(l+1).toFixed(1)}s and ${miniCap(l+1)}`:'A small Chomper that scratches tickets for you. Tap a card to redeem or shred it', base:2500, g:5.5, max:12, icon:'bot' },
@@ -178,7 +201,7 @@ export const PERKS = [
 
 export const COSMETICS = {
   rig:{ label:'Chomper', items:[['shop','Shop Floor',0],['barn','Barn Find',15],['diner','Cherry Cola',25],['taxi','Yellow Cab',40],['felt','High Roller',55],['tux','Black Tie',70],['cash','Cold Cash',90],['jade','Jade Dragon',120],['gold','Solid Gold',180],['space','Milky Way',250]] },
-  coin:{ label:'Coin', items:[['penny','Penny',0],['nickel','Nickel',0],['quarter','Quarter',5],['chip','Poker chip',12],['pick','Guitar pick',15],['doubloon','Doubloon',25],['card','Credit card',30],['pizza','Pizza slice',35],['vinyl','Vinyl',40],['saw','Saw blade',50],['diamond','Diamond',90]] },
+  coin:{ label:'Coin', items:[['best','My best coin',0],['penny','Penny',0],['nickel','Nickel',0],['quarter','Quarter',5],['chip','Poker chip',12],['pick','Guitar pick',15],['doubloon','Doubloon',25],['card','Credit card',30],['pizza','Pizza slice',35],['vinyl','Vinyl',40],['saw','Saw blade',50],['diamond','Diamond',90]] },
   flakes:{ label:'Scratch dust', items:[['foil','Foil shavings',0],['confetti','Confetti',8],['ember','Embers',18],['cash','Tiny cash',24],['hearts','Pink fluff',18],['toxic','Toxic',26],['gold','Gold leaf',45]] },
   foil:{ label:'Foil', items:[['stock','Ticket stock',0],['rose','Rose gold',12],['holo','Holographic',30],['carbon','Carbon',22],['galaxy','Galaxy',40],['camo','Camo',16]] },
   back:{ label:'Card backs', items:[['red','Classic red',0],['blue','Classic blue',0],['clover','Clover club',12],['skull','Bad beat',20],['gold','Solid gold',40]] },
@@ -198,19 +221,21 @@ const D = () => ({
   v:1, money:0, run:0, life:0, peak:0, clovers:5, karma:0, karmaAll:0, resets:0,
   tk:LV.map((_,i)=>i?0:1), tn:{}, xp:{}, sel:'penny',
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
-  own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green',rig:'shop'},
+  own:{}, eq:{coin:'best',flakes:'foil',foil:'stock',back:'red',felt:'green',rig:'shop'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
-  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:3, cold:0, hi:{}, bin:0, pend:0, tray:[], wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
-  set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0,
+  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:4, cold:0, hi:{}, bin:0, pend:0, tray:[], wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
+  set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0, tips:{}, coin:0,
   st:{tickets:0,wins:0,best:0,streak:0,bestStreak:0,cans:0,golden:0,jackpots:0,spins:0,hands:0,bjs:0,balls:0,roul:0,crash:0,bestCrash:0,flips:0,flipRow:0,bestFlip:0,wheel:0,clov:0,busts:0,played:0},
 });
 export let S = D();
 const KEY='last-buck-save-1';
 export function load(raw){
   try{ const j = raw || JSON.parse(localStorage.getItem(KEY)||'null'); if(j){ const was=j.prog||0; S = merge(D(), j); if(was<2){ // saves from before there were 16 stops
-      const top=Math.max(0,(j.tk||[1]).lastIndexOf(1)), nt=[0,2,4,5,7,9,11,13,14,15][top], ojk=(j.jk||{})[top]||0; S.tk=LV.map((_,i)=>i<=nt?1:0); if(!was) for(const id of [...Object.keys(j.tn||{}),...['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].filter((_,i)=>(j.tkN||[])[i])]) S.won[id]=S.won[id]||1; S.jk={}; LV.forEach((l,i)=>{ if(i<nt) S.jk[i]=l.jackpots; }); S.jk[nt]=was?ojk:0; TICKETS.forEach(t=>{ if(t.lv<nt) S.won[t.id]=S.won[t.id]||1; }); const p=page(nt); let far=-1; p.forEach((t,i)=>{ if(S.won[t.id]) far=i; }); for(let i=0;i<far;i++) S.won[p[i].id]=S.won[p[i].id]||1; S.prog=2; }
+      const top=Math.max(0,(j.tk||[1]).lastIndexOf(1)), nt=[0,2,4,5,7,9,11,13,14,15][top], ojk=(j.jk||{})[top]||0; S.tk=LV.map((_,i)=>i<=nt?1:0); if(!was) for(const id of [...Object.keys(j.tn||{}),...['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].filter((_,i)=>(j.tkN||[])[i])]) S.won[id]=S.won[id]||1; S.jk={}; LV.forEach((l,i)=>{ if(i<nt) S.jk[i]=l.jackpots; }); S.jk[nt]=was?ojk:0; TICKETS.forEach(t=>{ if(t.lv<nt) S.won[t.id]=S.won[t.id]||1; }); const p=page(nt); let far=-1; p.forEach((t,i)=>{ if(S.won[t.id]) far=i; }); for(let i=0;i<far;i++) S.won[p[i].id]=S.won[p[i].id]||1;  }
+    if(was<4){ // coins came in: turn the old edge and size levels into a coin that can hold them
+      const L=S.upg.sharp||0, z=S.upg.size||0; S.coin=Math.min(COINS.length-1,Math.max(0,Math.ceil(L/EDGE_STEP)-1)); S.upg.sharp=Math.min(L,edgeCap()); S.upg.size=Math.min(SIZE_MAX,Math.round(z*SIZE_MAX/12)); if(S.eq.coin==='penny') S.eq.coin='best'; S.prog=4; }
     if(was<3){ // tickets used to level up by scratching, then for a short while with money. Both turn into XP
-      const old=j.tl||{}; for(const t of TICKETS){ const a=(S.tn[t.id]||0)*5, b=old[t.id]?xpFor(old[t.id]):0; if(a||b) S.xp[t.id]=Math.max(S.xp[t.id]||0,a,b); } delete S.tl; S.prog=3; } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; } }catch(e){}
+      const old=j.tl||{}; for(const t of TICKETS){ const a=(S.tn[t.id]||0)*5, b=old[t.id]?xpFor(old[t.id]):0; if(a||b) S.xp[t.id]=Math.max(S.xp[t.id]||0,a,b); } delete S.tl; } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; } }catch(e){}
   return S;
 }
 function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]) merge(a[k],b[k]); else if(b[k]!=null) a[k]=b[k]; } return a; }
@@ -221,15 +246,15 @@ export function wipe(){ S=D(); try{ localStorage.removeItem(KEY);}catch(e){} }
 export const U = id => S.upg[id]||0;
 export const P = id => S.perks[id]||0;
 const LUCKY=.006; // how much each luck level leans the prizes toward the big ones
-// Your chance to win depends on your luck against how far along the ticket is. Each catalog asks for a bit more luck than the last.
-// With just enough you win about 28% of the time, short of that it is worse, and every level past it closes in on 95%, so old catalogs become close to a sure thing
-export const luckFor = lv => 1.65*lv;
-export function winP(l,d){ const lv=d?d.lv:0, odds=d?d.odds||(d.risky?.34:1):1, x=l-luckFor(lv), base=.28*odds; if(x<0) return base*Math.exp(x/18); const top=d&&d.risky?.8:.95; return top-(top-base)*Math.exp(-x/(11/Math.sqrt(odds))); }
-export const EDGE = l => { const top=topLv(), n=TICKETS.find(t=>t.lv===top&&!t.risky), o=TICKETS[0]; return top?`${LV[top].name} ${(winP(l,n)*100).toFixed(0)}%, ${LV[0].name} ${(winP(l,o)*100).toFixed(0)}%`:`${LV[0].name} ${(winP(l,o)*100).toFixed(0)}%`; };
+// Your chance to win depends on your luck against the luck that card asks for, and every card asks for more than the one before it.
+// With just enough luck you win about 28% of the time early on and 20% at the end. Fall behind and it drops off fast. Every level past it closes in on 95%, so old cards become close to a sure thing
+export function winP(l,d){ const odds=d?d.odds||(d.risky?.34:1):1, x=l-(d?d.luck:0), base=(.28-.0055*(d?d.lv:0))*odds; if(x<0) return Math.max(.004,base*Math.exp(x/6.5)); const top=d&&d.risky?.8:.95; return top-(top-base)*Math.exp(-x/(10/Math.sqrt(odds))); }
 export function goldP(l){ return .01+.01*l; }
 export const miniSecs = l => 7/(1+.3*(l-1)), miniCap = l => Math.min(12,3+l); // how fast Mini Chomper eats on a thin coat, and how many cards its tray holds
-export function sharpAt(l){ return Math.max(.9,.95-.003*l); }
-export function power(l){ return 1.24**l; }
+export const sharpAt = () => .94;
+export function power(l){ return 1.25**l; }
+// how much of the coat one pass takes off. At the strength a ticket asks for it all goes at once, a few levels short takes a few passes, and far short is a slog
+export const biteOn = d => Math.max(.02,Math.min(1,(power(U('sharp'))/d.coat)**1.5));
 function pct(x){ return (x*100).toFixed(x<.1?1:0)+'%'; }
 function fx(x){ return x<100? (x<10?+x.toFixed(2):Math.round(x))+'×' : fmtN(x)+'×'; }
 export const achMult = () => 1+.03*Object.keys(S.ach).length;
@@ -247,6 +272,8 @@ export const crewMax = i => Math.max(0,Math.floor(Math.log(S.money*.15/(CREW[i].
 // each ticket gets better the more of it you scratch
 // Every ticket levels up on its own. Redeeming it earns XP and bigger wins earn more
 export const TLMAX=9;
+// Some tickets come with a bonus number. Match all three digits for the super jackpot. It almost never happens
+export const BONUS = { rate:.18, from:1, super:5000, two:5, odds:l=>1/(5000-62*Math.min(40,l)), near:.03 };
 export const xpNeed = l => Math.round(60*1.5**l/5)*5;                 // XP to get from level l to the next
 export const xpFor = l => { let x=0; for(let i=0;i<l;i++) x+=xpNeed(i); return x; };
 export const tkLv = id => { let x=S.xp[id]||0, l=0; while(l<TLMAX&&x>=xpNeed(l)) x-=xpNeed(l++); return l; };
@@ -262,7 +289,7 @@ export const squeeze = m => m<=1.4?m:1.4+.6*Math.log(m/1.4);
 export const payMult = (l=U('payout')) => squeeze(1.1**l*setMult()*globalMult(true)**.4);
 export const ticketMult = id => tkMult(tkLv(id))*payMult()*(frenzyOn()?Math.sqrt(fren.mult):1);
 export const comboMult = () => 1+.04*U('combo')*Math.min(S.st.streak,25);
-export const upgCost = id => { const u=UPG.find(x=>x.id===id); return u.base*u.g**U(id); };
+export const upgCost = id => { const u=UPG.find(x=>x.id===id); return u.cost?u.cost(U(id)):u.base*u.g**U(id); };
 export const pickupVal = () => 1.7**U('street')+income()*.1;
 export const goldMult = () => 10+5*P('gild');
 export const karmaGain = () => Math.floor((S.run/1e8)**.3);
@@ -279,7 +306,7 @@ export function rollTier(luck,d){
 export function tierOdds(luck,d){ let tot=0; const w=TIERS.map(([m,p],i)=>{ const x=p*(1+LUCKY*luck)**i; tot+=x; return x; }); return TIERS.map(([m],i)=>[m,winP(luck,d)*w[i]/tot]); }
 // push-your-luck tickets keep steady prizes. Luck helps them another way: it quietly moves traps out from under your coin
 export const LIVE_EV = .28*TIERS.reduce((a,[m,p])=>a+m*p,0)/TIERS.reduce((a,[,p])=>a+p,0);
-export const saveP = (luck,d) => { const x=luck-luckFor(d.lv); return x<=0?0:.9*(1-Math.exp(-x/11)); };
+export const saveP = (luck,d) => { const x=luck-d.luck; return x<=0?0:.9*(1-Math.exp(-x/11)); };
 
 export const listeners=[];
 export const emit=(e,d)=>listeners.forEach(f=>f(e,d));
@@ -289,7 +316,7 @@ export function spend(x){ if(S.money+1e-9<x) return false; S.money=Math.max(0,S.
 export function prestige(share=1){
   const k=Math.floor(karmaGain()*share); S.karma+=k; S.karmaAll+=k; S.resets++;
   const keep=P('loyal')*10;
-  S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; if(P('bot')) S.upg.robo=P('bot');
+  S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; S.coin=0; if(P('bot')) S.upg.robo=P('bot');
   S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.xp={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
   S.casino=false; S.games={wheel:true}; S.run=0; S.st.streak=0;
   S.pend=0; S.tray=[]; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
@@ -308,6 +335,9 @@ export const ACH = [
   ['gold','All That Glitters','Find a golden ticket',()=>S.st.golden>=1],
   ['gold50','Midas','Find 50 golden tickets',()=>S.st.golden>=50],
   ['jack','Jackpot!','Hit a jackpot',()=>S.st.jackpots>=1],
+  ['coin','Trading Up','Trade in a maxed out coin',()=>S.coin>=1],
+  ['gem','Gem Cutter','Own a coin made of emerald',()=>S.coin>=6],
+  ['supr','One in Five Thousand','Hit the super jackpot',()=>(S.st.supers||0)>=1],
   ['hire','Delegation','Hire someone',()=>S.crew.some(n=>n)],
   ['fam','Small Business','Hire 5 different people',()=>S.crew.filter(n=>n).length>=5],
   ['all','Full House','Hire everyone',()=>S.crew.every(n=>n)],

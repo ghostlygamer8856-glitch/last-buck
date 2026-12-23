@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
-import { S } from './state.js';
+import { S, COINS } from './state.js';
+import { coinFace } from './lux.js';
 import { icon } from './icons.js';
 export { THREE };
 export const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -104,11 +105,14 @@ export const DUST={ foil:['#e3e7ee','#aab1bd','#f7f9fc','#8d94a1'], confetti:['#
 /* the scratching coin, one model per skin. Lies in the XY plane, faces +Z, radius .5 */
 function face(bg,draw,rim){ return tex(cv(256,256,c=>{ c.fillStyle=bg;c.fillRect(0,0,256,256); if(rim){c.strokeStyle=rim;c.lineWidth=10;c.beginPath();c.arc(128,128,112,0,7);c.stroke();} draw(c); })); }
 const T=(c,t,y,s,col,f='Bungee')=>{c.fillStyle=col;c.font=`${s}px "${f}",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(t,128,y);};
-const coinC={}; export const makeCoin=id=>(coinC[id]||(coinC[id]=buildCoin(id))).clone();
+// 'best' means the coin you have worked up to
+export const coinId=id=>id==='best'?'c'+(S.coin||0):id;
+const coinC={}; export const makeCoin=x=>{ const id=coinId(x); return (coinC[id]||(coinC[id]=buildCoin(id))).clone(); };
 function buildCoin(id){
   const G=grp(); const disc=(m,f,b=f,th=.09,seg=48)=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,th,seg),[m,new THREE.MeshStandardMaterial({map:f,bumpMap:f,bumpScale:2.2,metalness:m.metalness,roughness:m.roughness+.06,envMapIntensity:1.1}),new THREE.MeshStandardMaterial({map:b,bumpMap:b,bumpScale:2.2,metalness:m.metalness,roughness:m.roughness+.06,envMapIntensity:1.1})]); c.rotation.x=Math.PI/2; c.rotation.y=Math.PI/2; c.castShadow=true; const t=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,48),m); G.add(c); for(const z of[th/2,-th/2]){const q=t.clone();q.position.z=z;G.add(q);} };
   const M=(c,me=1,r=.3)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:r,envMapIntensity:1.15});
-  if(id==='penny') disc(M('#d2743a',1,.38),face('#cf7440',c=>{T(c,'1',112,120,'#7d3a14');T(c,'LAST CENT',196,30,'#7d3a14');},'#8d4216'));
+  if(/^c\d$/.test(id)){ const i=+id[1], q=COINS[i], f=face(q.a,c=>coinFace(c,i)); disc(M(q.gem?q.b:q.a,q.metal,q.rough),f,f,q.gem?.13:.09,q.gem?16:48); if(q.gem) G.traverse(o=>{ if(o.isMesh) o.material=[].concat(o.material).map(m=>new THREE.MeshPhysicalMaterial({ color:m.color, map:m.map||null, metalness:q.metal, roughness:q.rough, clearcoat:1, clearcoatRoughness:.03, envMapIntensity:1.9, flatShading:true, iridescence:q.shine?1:.25, iridescenceIOR:1.8, emissive:q.b, emissiveIntensity:.16 })); if(o.isMesh&&o.material.length===1) o.material=o.material[0]; }); }
+  else if(id==='penny') disc(M('#d2743a',1,.38),face('#cf7440',c=>{T(c,'1',112,120,'#7d3a14');T(c,'LAST CENT',196,30,'#7d3a14');},'#8d4216'));
   else if(id==='nickel') disc(M('#c3c7cf'),face('#c7cbd3',c=>{T(c,'5',112,120,'#6a6f7a');T(c,'NICKEL',196,30,'#6a6f7a');},'#7d828d'));
   else if(id==='quarter') disc(M('#dfe3ea',1,.2),face('#dde1e8',c=>{T(c,'25',118,104,'#6f7683');T(c,'LAST BUCK',196,26,'#6f7683');},'#8f96a3'),undefined,.08);
   else if(id==='chip'){ disc(M('#e8192f',0,.45),face('#e8192f',c=>{c.fillStyle='#fff';for(let i=0;i<8;i++){c.save();c.translate(128,128);c.rotate(i*Math.PI/4);c.fillRect(-15,-128,30,32);c.restore();}c.beginPath();c.arc(128,128,74,0,7);c.fill();T(c,'100',132,50,'#e8192f');}),undefined,.13); }

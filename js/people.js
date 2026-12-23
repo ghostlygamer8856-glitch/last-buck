@@ -1,5 +1,5 @@
 // The crew room and the closet: every place with characters you manage.
-import { THREE,V,rnd,pick,lerp,World,Bits,DUST,makePerson,makeCoin,tween,ease,ray,toScreen,tex,cv,mat,gold,chrome,glow,box,cyl,sph,pln,tor,mesh,grp,rot,halo,surfMat,signM,renderer,resize,envTex } from './gfx.js';
+import { THREE,V,rnd,pick,lerp,World,Bits,DUST,makePerson,makeCoin,tween,ease,ray,toScreen,tex,cv,mat,gold,chrome,glow,box,cyl,sph,pln,tor,mesh,grp,rot,halo,surfMat,signM,renderer,resize,envTex,coinId } from './gfx.js';
 import * as G from './state.js';
 import { floatText } from './dom.js';
 import { sfx,buzz } from './audio.js';
@@ -36,7 +36,7 @@ class ClosetWorld extends World{
   constructor(){ super(30); const s=this.scene; s.background=new THREE.Color('#d8304a');  s.add(new THREE.HemisphereLight('#fff4ea','#b3485a',1.5)); this.sun('#fff6ea',2.4,[3,7,6],4); const f=cyl(12,12,.1,mat('#e8455c',{roughness:.5}),0,-.35,0,60); s.add(f); s.add(cyl(1.25,1.35,.3,mat('#fff6e6',{roughness:.3}),0,-.15,0,60),rot(tor(1.27,.045,gold(),0,0,0),1.5708)); for(let i=0;i<26;i++){ const a=i/26*6.283; s.add(sph(.05,glow('#fff0b0',1.8),Math.cos(a)*1.33,-.14,Math.sin(a)*1.33,10)); }
     const rays=mesh(new THREE.CircleGeometry(9,40),new THREE.MeshBasicMaterial({map:tex(cv(512,512,c=>{ c.fillStyle='#d8304a'; c.fillRect(0,0,512,512); c.translate(256,256); c.fillStyle='#e8485e'; for(let i=0;i<14;i++){ c.rotate(Math.PI/7); c.beginPath(); c.moveTo(0,0); c.lineTo(-56,520); c.lineTo(56,520); c.fill(); } })),fog:false,toneMapped:false}),0,1.6,-6,false); this.rays=rays; s.add(rays); this.spin=0; this.v=0; this.bits=new Bits(s,120); this.goto(V(0,.98,0),V(0,.1,1),2.7,2.75,7); }
   enter(){ this.show(G.S.av,G.S.eq.coin); this.snap=true; }
-  show(av,coin){ if(this.p) this.p.removeFromParent(); this.p=makePerson(av); this.scene.add(this.p); if(this.cid!==coin){ if(this.c) this.c.removeFromParent(); this.c=makeCoin(coin); this.cid=coin; this.scene.add(this.c); } }
+  show(av,coin){ if(this.p) this.p.removeFromParent(); this.p=makePerson(av); this.scene.add(this.p); coin=coinId(coin); if(this.cid!==coin){ if(this.c) this.c.removeFromParent(); this.c=makeCoin(coin); this.cid=coin; this.scene.add(this.c); } }
   pop(){ this.bits.burst(V(0,1.2,.5),40,DUST.confetti,{pow:4}); this.jump=1; }
   down(x){ this.px=x; } move(x){ if(this.px!=null){ this.v=(x-this.px)*.011; this.spin+=this.v; this.px=x; } } up(){ this.px=null; }
   update(dt,t){ if(this.px==null){ this.spin+=this.v; this.v*=Math.exp(-dt*3); } this.jump=Math.max(0,(this.jump||0)-dt*2); if(this.p){ this.p.rotation.y=this.spin+Math.sin(t*.6)*.25; this.p.position.y=Math.sin((1-this.jump)*Math.PI)*(this.jump>0?.4:0); const u=this.p.userData; u.body.position.y=Math.abs(Math.sin(t*1.8))*.025; u.armL.rotation.x=Math.sin(t*1.8)*.12; u.armR.rotation.x=this.jump>0?-2.8:-Math.sin(t*1.8)*.12; u.head.rotation.z=Math.sin(t*.9)*.05; } if(this.c){ this.c.position.set(.98,1.75+Math.sin(t*1.6)*.07,.35); this.c.rotation.y=t*1.4; this.c.scale.setScalar(.62); } this.rays.rotation.z=t*.05; this.bits.step(dt); this.camStep(dt,.03,t); }

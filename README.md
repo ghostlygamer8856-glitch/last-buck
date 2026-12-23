@@ -45,12 +45,14 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/people.js` | Crew room and closet |
 | `js/casino.js` | The casino floor and its games |
 | `js/house.js` | How hard the casino leans on you early on |
+| `js/pip.js` | Pip, the pixel penny, his dialogue box and the tour |
+| `js/lux.js` | Silver, gold, diamond and prism text, and coin faces |
 | `js/gfx.js` | Renderer, materials, particles, coins, characters |
 | `js/main.js` | Menus, HUD, events, main loop |
 
 3D models in `models/` are by Polyfork (https://polyfork.dev), CC BY 4.0. Each one is credited in `models/CREDITS.md`.
 
-three.js r180 is bundled in `lib/` (MIT). Fonts in `fonts/` are open licensed (OFL and Apache 2.0).
+three.js r180 is bundled in `lib/` (MIT). Fonts in `fonts/` are open licensed (OFL and Apache 2.0), including Pixelify Sans (OFL) for Pip.
 
 ## Before you push
 
