@@ -47,3 +47,7 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 3D models in `models/` are by Polyfork (https://polyfork.dev), CC BY 4.0. Each one is credited in `models/CREDITS.md`.
 
 three.js r180 is bundled in `lib/` (MIT). Fonts in `fonts/` are open licensed (OFL and Apache 2.0).
+
+## Before you push
+
+Run `node tools/bump.mjs`. It stamps a new version so players get the update as soon as they open the game.
