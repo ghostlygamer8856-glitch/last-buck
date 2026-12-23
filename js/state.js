@@ -195,11 +195,11 @@ export const AVATAR = {
 
 const D = () => ({
   v:1, money:0, run:0, life:0, peak:0, clovers:5, karma:0, karmaAll:0, resets:0,
-  tk:LV.map((_,i)=>i?0:1), tn:{}, tl:{}, sel:'penny',
+  tk:LV.map((_,i)=>i?0:1), tn:{}, xp:{}, sel:'penny',
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
   own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
-  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:2, cold:0, hi:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
+  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:3, cold:0, hi:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
   set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0,
   st:{tickets:0,wins:0,best:0,streak:0,bestStreak:0,cans:0,golden:0,jackpots:0,spins:0,hands:0,bjs:0,balls:0,roul:0,crash:0,bestCrash:0,flips:0,flipRow:0,bestFlip:0,wheel:0,clov:0,busts:0,played:0},
 });
@@ -207,7 +207,9 @@ export let S = D();
 const KEY='last-buck-save-1';
 export function load(raw){
   try{ const j = raw || JSON.parse(localStorage.getItem(KEY)||'null'); if(j){ const was=j.prog||0; S = merge(D(), j); if(was<2){ // saves from before there were 16 stops
-      const top=Math.max(0,(j.tk||[1]).lastIndexOf(1)), nt=[0,2,4,5,7,9,11,13,14,15][top], ojk=(j.jk||{})[top]||0; S.tk=LV.map((_,i)=>i<=nt?1:0); if(!was) for(const id of [...Object.keys(j.tn||{}),...['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].filter((_,i)=>(j.tkN||[])[i])]) S.won[id]=S.won[id]||1; S.jk={}; LV.forEach((l,i)=>{ if(i<nt) S.jk[i]=l.jackpots; }); S.jk[nt]=was?ojk:0; TICKETS.forEach(t=>{ if(t.lv<nt) S.won[t.id]=S.won[t.id]||1; }); const p=page(nt); let far=-1; p.forEach((t,i)=>{ if(S.won[t.id]) far=i; }); for(let i=0;i<far;i++) S.won[p[i].id]=S.won[p[i].id]||1; S.prog=2; } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; } }catch(e){}
+      const top=Math.max(0,(j.tk||[1]).lastIndexOf(1)), nt=[0,2,4,5,7,9,11,13,14,15][top], ojk=(j.jk||{})[top]||0; S.tk=LV.map((_,i)=>i<=nt?1:0); if(!was) for(const id of [...Object.keys(j.tn||{}),...['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].filter((_,i)=>(j.tkN||[])[i])]) S.won[id]=S.won[id]||1; S.jk={}; LV.forEach((l,i)=>{ if(i<nt) S.jk[i]=l.jackpots; }); S.jk[nt]=was?ojk:0; TICKETS.forEach(t=>{ if(t.lv<nt) S.won[t.id]=S.won[t.id]||1; }); const p=page(nt); let far=-1; p.forEach((t,i)=>{ if(S.won[t.id]) far=i; }); for(let i=0;i<far;i++) S.won[p[i].id]=S.won[p[i].id]||1; S.prog=2; }
+    if(was<3){ // tickets used to level up by scratching, then for a short while with money. Both turn into XP
+      const old=j.tl||{}; for(const t of TICKETS){ const a=(S.tn[t.id]||0)*5, b=old[t.id]?xpFor(old[t.id]):0; if(a||b) S.xp[t.id]=Math.max(S.xp[t.id]||0,a,b); } delete S.tl; S.prog=3; } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string') S.sel='penny'; } }catch(e){}
   return S;
 }
 function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]) merge(a[k],b[k]); else if(b[k]!=null) a[k]=b[k]; } return a; }
@@ -237,17 +239,17 @@ export const income = () => { let t=0; for(let i=0;i<CREW.length;i++) t+=crewInc
 export const crewCost = (i,n=1) => CREW[i].cost*1.15**S.crew[i]*((1.15**n-1)/.15);
 export const crewMax = i => Math.max(0,Math.floor(Math.log(S.money*.15/(CREW[i].cost*1.15**S.crew[i])+1)/Math.log(1.15)));
 // each ticket gets better the more of it you scratch
-export const TMILES=[10,25,50,100,200,400,800,1600];
-export const masteryLv = id => TMILES.filter(x=>(S.tn[id]||0)>=x).length;
-export const mastery = id => 1.15**masteryLv(id);
+// Every ticket levels up on its own. Redeeming it earns XP, bigger wins earn more, and each level adds a fifth to every prize on it
+export const TLMAX=9;
+export const xpNeed = l => Math.round(60*1.5**l/5)*5;                 // XP to get from level l to the next
+export const xpFor = l => { let x=0; for(let i=0;i<l;i++) x+=xpNeed(i); return x; };
+export const tkLv = id => { let x=S.xp[id]||0, l=0; while(l<TLMAX&&x>=xpNeed(l)) x-=xpNeed(l++); return l; };
+export const tkXp = id => { const l=tkLv(id); return [Math.round((S.xp[id]||0)-xpFor(l)), xpNeed(l)]; }; // how far into this level
+export const xpGain = m => 10+Math.round(Math.min(50,2*Math.max(0,m)));
+export const tkMult = l => 1+.2*l;
 export const collected = () => TICKETS.filter(t=>S.got[t.id]).length;
 export const setMult = () => 1+.02*collected();
-// money buys levels on a single ticket. Each one adds a fifth to every prize on it
-export const TLMAX=9;
-export const tkLv = id => S.tl[id]||0;
-export const tkMult = l => 1+.2*l;
-export const tkCost = id => TICKETS.find(t=>t.id===id).price*6*1.8**tkLv(id);
-export const ticketMult = id => tkMult(tkLv(id))*1.1**U('payout')*mastery(id)*setMult()*globalMult()**.4*(frenzyOn()?Math.sqrt(fren.mult):1);
+export const ticketMult = id => tkMult(tkLv(id))*1.1**U('payout')*setMult()*globalMult()**.4*(frenzyOn()?Math.sqrt(fren.mult):1);
 export const comboMult = () => 1+.04*U('combo')*Math.min(S.st.streak,25);
 export const upgCost = id => { const u=UPG.find(x=>x.id===id); return u.base*u.g**U(id); };
 export const pickupVal = () => 1.7**U('street')+income()*.1;
@@ -275,7 +277,7 @@ export function prestige(share=1){
   const k=Math.floor(karmaGain()*share); S.karma+=k; S.karmaAll+=k; S.resets++;
   const keep=P('loyal')*10;
   S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; if(P('bot')) S.upg.robo=P('bot');
-  S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.tl={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
+  S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.xp={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
   S.casino=false; S.games={wheel:true}; S.run=0; S.st.streak=0;
   S.pend=0; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
   save(); return k;
