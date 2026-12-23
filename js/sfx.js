@@ -1,0 +1,7 @@
+// Little arcade noises, made on the spot. Nothing plays until you touch the page.
+let ac=null; export const snd={ on:(()=>{ try{ return localStorage.getItem('arcade-sound')!=='0'; }catch(e){ return true; } })(), set(v){ this.on=v; try{ localStorage.setItem('arcade-sound',v?'1':'0'); }catch(e){} } };
+function ctx(){ if(!snd.on) return null; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state!=='running') ac.resume(); return ac; }catch(e){ return null; } }
+function tone(f,d,type,v,at=0,to=1){ const c=ctx(); if(!c) return; const t=c.currentTime+at, o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f*to),t+d); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.006); g.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.03); }
+export const sfx={ step(){ tone(150,.08,'sine',.1,0,.6); }, blip(i=0){ tone(520*2**([0,3,7,12][i%4]/12),.09,'square',.03); }, clack(){ tone(240,.05,'square',.05,0,.5); },
+  coin(v=1){ tone(2350,.12,'sine',.07*v); tone(3560,.2,'sine',.04*v,.012); }, slot(){ for(let i=0;i<4;i++) tone(1900-i*260,.07,'sine',.06,i*.055); tone(150,.14,'sine',.2,.24,.6); },
+  start(){ [0,4,7,12,16,19,24].forEach((n,i)=>tone(392*2**(n/12),.16,'square',.035,.12+i*.06)); }, buzz(){ tone(118,.16,'sawtooth',.018); } };

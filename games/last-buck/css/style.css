@@ -332,3 +332,4 @@ h2,h3,p{margin:0}
 .mrow{display:flex;gap:9px;overflow-x:auto;padding:3px 2px 6px;scrollbar-width:thin}.mt1{flex:none;width:58px;display:grid;gap:2px;justify-items:center;font-weight:700;font-size:14px}.mt1 canvas{width:52px;height:auto;border-radius:4px;box-shadow:0 2px 5px rgba(0,0,0,.4)}.mt1:active{transform:scale(.94)}.mt1.hard canvas{box-shadow:0 0 0 3px var(--red)}.mt1.hard span{color:var(--red)}.mset{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:600}.mset span{flex:1}
 .mp .mrow,.mp>div,.mp .mrow p{margin:0}.mp{gap:5px}.mp h4{margin:8px 0 0}.mp .mrow{align-items:start}
 @media(max-height:740px){#app.play .dock.scr .mast{display:none}}
+#title .arc{color:#cfc8e8;font-weight:700;font-size:16px;padding:10px 14px;text-underline-offset:4px}

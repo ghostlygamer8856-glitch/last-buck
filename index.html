@@ -2,40 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Last Buck</title>
-<meta name="claude:search" content="Last Buck is a 3D incremental scratch-off and casino game for phones, built with three.js. You start broke on a curb, collect junk, scratch lottery tickets with a coin, hire a crew, upgrade luck, move into better homes and play slots, blackjack, plinko, roulette, a crash rocket and a prize wheel. Idle clicker, tycoon, scratch card simulator. Play money only.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b0c1c">
-<meta name="description" content="Start broke. Scratch your way to the moon. A 3D scratch-off and casino incremental. Play money only.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.json">
+<title>D3stiny's Arcade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Free browser games by D3stiny. Scratch your way out of debt in Last Buck, or build a tech empire by hand in Device Empire. No account, no download.">
+<meta name="theme-color" content="#0a0a1c">
+<meta property="og:title" content="D3stiny's Arcade"><meta property="og:description" content="Free browser games. Walk up to a cabinet and play."><meta property="og:image" content="https://ghostlygamer8856-glitch.github.io/last-buck/media/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Arcade">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <!-- tools/bump.mjs fills in everything between the marks. Run it before every push -->
 <!--V-->
-<script>window.VER='57711321'; window.checkVer=function(){ return fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=t.trim(); if(/^[0-9a-f]{8}$/.test(t)&&t!==VER&&new URLSearchParams(location.search).get('v')!==t) location.replace(location.pathname+'?v='+t); }).catch(function(){}); }; checkVer();</script>
-<link rel="stylesheet" href="css/style.css?v=57711321">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/","./js/arm.js":"./js/arm.js?v=57711321","./js/ask.js":"./js/ask.js?v=57711321","./js/audio.js":"./js/audio.js?v=57711321","./js/casino.js":"./js/casino.js?v=57711321","./js/dom.js":"./js/dom.js?v=57711321","./js/gfx.js":"./js/gfx.js?v=57711321","./js/homes.js":"./js/homes.js?v=57711321","./js/house.js":"./js/house.js?v=57711321","./js/icons.js":"./js/icons.js?v=57711321","./js/last.js":"./js/last.js?v=57711321","./js/looks.js":"./js/looks.js?v=57711321","./js/lux.js":"./js/lux.js?v=57711321","./js/main.js":"./js/main.js?v=57711321","./js/mini.js":"./js/mini.js?v=57711321","./js/models.js":"./js/models.js?v=57711321","./js/modes.js":"./js/modes.js?v=57711321","./js/people.js":"./js/people.js?v=57711321","./js/physics.js":"./js/physics.js?v=57711321","./js/pip.js":"./js/pip.js?v=57711321","./js/rig.js":"./js/rig.js?v=57711321","./js/scratch.js":"./js/scratch.js?v=57711321","./js/skins.js":"./js/skins.js?v=57711321","./js/slip.js":"./js/slip.js?v=57711321","./js/stage.js":"./js/stage.js?v=57711321","./js/state.js":"./js/state.js?v=57711321","./js/terminal.js":"./js/terminal.js?v=57711321","./js/ticket-art.js":"./js/ticket-art.js?v=57711321","./js/ticket-mesh.js":"./js/ticket-mesh.js?v=57711321"}}</script>
+<script>window.VER='1e751b5c'; window.checkVer=function(){ return fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=t.trim(); if(/^[0-9a-f]{8}$/.test(t)&&t!==VER&&new URLSearchParams(location.search).get('v')!==t) location.replace(location.pathname+'?v='+t); }).catch(function(){}); }; checkVer();</script>
+<link rel="stylesheet" href="css/arcade.css?v=1e751b5c">
+<script type="importmap">{"imports":{"three":"./games/last-buck/lib/three.module.min.js","./js/art.js":"./js/art.js?v=1e751b5c","./js/cabinet.js":"./js/cabinet.js?v=1e751b5c","./js/games.js":"./js/games.js?v=1e751b5c","./js/main.js":"./js/main.js?v=1e751b5c","./js/sfx.js":"./js/sfx.js?v=1e751b5c"}}</script>
 <!--/V-->
 </head>
 <body>
-<div id="app" data-tab="scratch">
-  <canvas id="gl" aria-label="Game view"></canvas>
-  <header id="hud" hidden>
-    <div class="cash"><b id="cash">$0</b><span id="rate"></span></div>
-    <div class="chips"><span class="chip" id="clov"></span><span class="chip" id="karm" hidden></span></div>
-    <div id="line"><button id="goal"><i></i><span></span></button><div id="note" role="status"></div></div>
-    <div id="fren" hidden><i></i><span></span></div>
-  </header>
-  <div id="banner" role="status"></div>
-  <main id="bottom" hidden><section id="panel"></section><nav id="nav"></nav></main>
-  <div id="fx" aria-hidden="true"></div>
-  <div id="title">
-    <h1><span>Last</span><span>Buck</span></h1>
-    <p>You have no money, no plan and one good coin.</p>
-    <button class="btn go" id="play" disabled>Loading</button>
-    <small>Play money only. Nothing here costs or pays real cash.</small>
-  </div>
-</div>
-<!--M--><script type="module" src="js/main.js?v=57711321"></script><!--/M-->
+<canvas id="room" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+<main id="panel">
+  <h1>D3stiny's Arcade</h1>
+  <div id="list"></div>
+  <section id="card" hidden></section>
+</main>
+<button id="snd" aria-pressed="true" aria-label="Sound"></button>
+<!--M--><script type="module" src="js/main.js?v=1e751b5c"></script><!--/M-->
 </body>
 </html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Buck</title>
+<meta name="claude:search" content="Last Buck is a 3D incremental scratch-off and casino game for phones, built with three.js. You start broke on a curb, collect junk, scratch lottery tickets with a coin, hire a crew, upgrade luck, move into better homes and play slots, blackjack, plinko, roulette, a crash rocket and a prize wheel. Idle clicker, tycoon, scratch card simulator. Play money only.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0c1c">
+<meta name="description" content="Start broke. Scratch your way to the moon. A 3D scratch-off and casino incremental. Play money only.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<!-- tools/bump.mjs fills in everything between the marks. Run it before every push -->
+<!--V-->
+<script>window.VER='c50efc19'; window.checkVer=function(){ return fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=t.trim(); if(/^[0-9a-f]{8}$/.test(t)&&t!==VER&&new URLSearchParams(location.search).get('v')!==t) location.replace(location.pathname+'?v='+t); }).catch(function(){}); }; checkVer();</script>
+<link rel="stylesheet" href="css/style.css?v=c50efc19">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/","./js/arm.js":"./js/arm.js?v=c50efc19","./js/ask.js":"./js/ask.js?v=c50efc19","./js/audio.js":"./js/audio.js?v=c50efc19","./js/casino.js":"./js/casino.js?v=c50efc19","./js/dom.js":"./js/dom.js?v=c50efc19","./js/gfx.js":"./js/gfx.js?v=c50efc19","./js/homes.js":"./js/homes.js?v=c50efc19","./js/house.js":"./js/house.js?v=c50efc19","./js/icons.js":"./js/icons.js?v=c50efc19","./js/last.js":"./js/last.js?v=c50efc19","./js/looks.js":"./js/looks.js?v=c50efc19","./js/lux.js":"./js/lux.js?v=c50efc19","./js/main.js":"./js/main.js?v=c50efc19","./js/mini.js":"./js/mini.js?v=c50efc19","./js/models.js":"./js/models.js?v=c50efc19","./js/modes.js":"./js/modes.js?v=c50efc19","./js/people.js":"./js/people.js?v=c50efc19","./js/physics.js":"./js/physics.js?v=c50efc19","./js/pip.js":"./js/pip.js?v=c50efc19","./js/rig.js":"./js/rig.js?v=c50efc19","./js/scratch.js":"./js/scratch.js?v=c50efc19","./js/skins.js":"./js/skins.js?v=c50efc19","./js/slip.js":"./js/slip.js?v=c50efc19","./js/stage.js":"./js/stage.js?v=c50efc19","./js/state.js":"./js/state.js?v=c50efc19","./js/terminal.js":"./js/terminal.js?v=c50efc19","./js/ticket-art.js":"./js/ticket-art.js?v=c50efc19","./js/ticket-mesh.js":"./js/ticket-mesh.js?v=c50efc19"}}</script>
+<!--/V-->
+</head>
+<body>
+<div id="app" data-tab="scratch">
+  <canvas id="gl" aria-label="Game view"></canvas>
+  <header id="hud" hidden>
+    <div class="cash"><b id="cash">$0</b><span id="rate"></span></div>
+    <div class="chips"><span class="chip" id="clov"></span><span class="chip" id="karm" hidden></span></div>
+    <div id="line"><button id="goal"><i></i><span></span></button><div id="note" role="status"></div></div>
+    <div id="fren" hidden><i></i><span></span></div>
+  </header>
+  <div id="banner" role="status"></div>
+  <main id="bottom" hidden><section id="panel"></section><nav id="nav"></nav></main>
+  <div id="fx" aria-hidden="true"></div>
+  <div id="title">
+    <h1><span>Last</span><span>Buck</span></h1>
+    <p>You have no money, no plan and one good coin.</p>
+    <button class="btn go" id="play" disabled>Loading</button>
+    <small>Play money only. Nothing here costs or pays real cash.</small>
+  </div>
+</div>
+<!--M--><script type="module" src="js/main.js?v=c50efc19"></script><!--/M-->
+</body>
+</html>
