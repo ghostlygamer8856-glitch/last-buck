@@ -32,7 +32,6 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/state.js` | Every price, payout and formula, plus saving |
 | `js/scratch.js` | Tickets, scratching, junk pickups, the bot |
 | `js/modes.js` | The rules for every kind of ticket |
-| `js/mini.js` | Mini Chomper, which scratches tickets for you |
 | `js/skins.js` | Looks for the machine, bought with clovers |
 | `js/stage.js` | Keeps the machine quiet while you are on other screens |
 | `js/slip.js` | The payout slip on the machine: symbols, prizes and XP |
@@ -47,6 +46,7 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/house.js` | How hard the casino leans on you early on |
 | `js/ask.js` | What Pip answers when you tap him |
 | `js/looks.js` | The neon and black tie ticket designs |
+| `js/mini.js`, `js/arm.js` | Mini Chomper, and the Sorting Arm with its joint math |
 | `js/last.js` | The Last Ticket, both endings and the rebirth shop |
 | `js/pip.js` | Pip, the pixel penny, his dialogue box and the tour |
 | `js/lux.js` | Silver, gold, diamond and prism text, and coin faces |

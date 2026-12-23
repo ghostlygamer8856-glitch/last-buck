@@ -172,7 +172,11 @@ export const UPG = [
   { id:'size',   name:'Size',            desc:l=>`Width ${Math.round(coinWidth(l)*100)}%. Next ${Math.round(coinWidth(l+1)*100)}%`, cost:l=>1.6*priceAt((EDGE_STEP*S.coin+l)/EN), get max(){ return SIZE_MAX; }, base:1, icon:'penny', coin:1 },
   { id:'golden', name:'Golden Touch',    desc:l=>`${pct(goldP(l))} of tickets are golden and pay 10×`, base:400, g:3.2, max:16, icon:'nugget' },
   { id:'combo',  name:'Hot Streak',      desc:l=>`Each win in a row adds ${l*4}%. Next ${(l+1)*4}%`, base:300, g:4, max:12, icon:'fire' },
-  { id:'robo',   name:'Mini Chomper',    desc:l=>l?`Eats a ticket every ${miniSecs(l).toFixed(1)}s, tray holds ${miniCap(l)}. Next ${miniSecs(l+1).toFixed(1)}s and ${miniCap(l+1)}`:'A small Chomper that scratches tickets for you. Tap a card to redeem or shred it', base:2500, g:5.5, max:12, icon:'bot' },
+  { id:'robo',   name:'Mini Chomper',    desc:l=>l?`Scratches one in ${miniSecs(l).toFixed(1)}s, tray holds ${miniCap(l)}, feeder ${feedCap(l)}. Next ${miniSecs(l+1).toFixed(1)}s, ${miniCap(l+1)} and ${feedCap(l+1)}`:'A small Chomper that scratches for you. Drag tickets from the strip up into its jaws', base:2500, g:5.5, max:12, icon:'bot' },
+  { id:'teeth',  name:"Mini's Teeth",    desc:l=>{ const d=TICKETS.find(t=>t.id===S.sel)||TICKETS[0]; return `Mini cuts coats up to edge ${miniEdge(l)}. Next ${miniEdge(l+1)}. ${d.name} needs ${d.need}${d.need>miniEdge(l)?' and would jam it':''}`; }, cost:l=>6*priceAt((9+3*l)/EN), base:2500, max:14, icon:'teeth', req:'robo' },
+  { id:'feed',   name:'Auto Feeder',     desc:l=>l?`Mini keeps buying the last ${l>1?l+' kinds':'kind'} of ticket you fed it.${l<4?` Next ${l+1} kinds`:''}`:'Mini buys its own tickets. It sticks to the last kind you fed it', base:1.5e4, g:1500, max:4, icon:'feed', req:'robo' },
+  { id:'arm',    name:'Sorting Arm',     desc:l=>l?`Sorts a card every ${armSecs(l).toFixed(1)}s. Next ${armSecs(l+1).toFixed(1)}s`:"A robot arm that empties Mini's tray. It sells winners and scraps losers", base:4e4, g:6, max:8, icon:'arm', req:'robo' },
+  { id:'oil',    name:'Can of Oil',      desc:l=>`Jams clear in ${jamSecs(l)}s. Next ${jamSecs(l+1)}s`, base:3e4, g:9, max:5, icon:'oil', req:'robo' },
   { id:'crew',   name:'Crew Snacks',     desc:l=>`Crew earns ${fx(1.25**l)}. Next ${fx(1.25**(l+1))}`, base:900, g:3.4, max:100, icon:'pizza' },
   { id:'night',  name:'Night Shift',     desc:l=>`Away pay: ${20+l*10}% for up to ${2+l*2} h`, base:5e3, g:7, max:8, icon:'moon' },
   { id:'edge',   name:'House Friend',    desc:l=>`Casino wins pay ${l}% extra. Next ${l+1}%`, base:1e6, g:9, max:10, icon:'chip' },
@@ -200,6 +204,8 @@ export const CASINO_COST = 1000;
 const CASH=[0,500,2e4,1e6,5e7,5e9,5e11,5e13,5e15], pc=(a,g)=>l=>Math.round(a*g**l);
 export const PERKS = [
   { id:'bot',    g:0, name:'Bot Buddy',       icon:'bot',   desc:l=>`Start with Mini Chomper at level ${l*2-1}`, max:5, cost:pc(6,1.7) },
+  { id:'supply', g:0, name:'Regular Supplier',icon:'feed',  desc:()=>'Start with the Auto Feeder', max:1, cost:pc(12,1) },
+  { id:'hand',   g:0, name:'Hired Hand',      icon:'arm',   desc:l=>`Start with a level ${l} Sorting Arm`, max:4, cost:pc(10,1.7) },
   { id:'start',  g:0, name:'Rainy Day Fund',  icon:'cash',  desc:l=>`Start with $${fmtN(CASH[l]||0)}`, max:8, cost:pc(3,1.7) },
   { id:'luck',   g:0, name:'Born Lucky',      icon:'clover',desc:l=>`Start with luck ${l*2}`, max:10, cost:pc(5,1.45) },
   { id:'sharp',  g:0, name:'Family Heirloom', icon:'penny', desc:l=>`Start with a ${COINS[l].n} and edge ${l*EDGE_STEP}`, max:6, cost:pc(8,1.6) },
@@ -219,6 +225,7 @@ export const PERKS = [
   { id:'haggle', g:1, name:'Haggler',         icon:'mug',   desc:l=>`Upgrades and coins cost ${Math.round((1-.95**l)*100)}% less`, max:10, cost:pc(5,1.4) },
   { id:'short',  g:1, name:'Shortcuts',       icon:'key',   desc:l=>`Catalogs need ${l} fewer jackpot${l>1?'s':''} to open, never less than 1`, max:3, cost:pc(25,2.2) },
   { id:'over',   g:1, name:'Overclocked Mini',icon:'bolt',  desc:l=>`Mini Chomper is ${l*20}% faster`, max:6, cost:pc(7,1.6) },
+  { id:'fang',   g:1, name:'Good Dentist',    icon:'teeth', desc:l=>`Mini cuts coats ${l*3} edge harder`, max:5, cost:pc(6,1.6) },
   { id:'tray',   g:1, name:'Bigger Tray',     icon:'egg',   desc:l=>`Mini's tray holds ${l*2} more cards`, max:5, cost:pc(4,1.6) },
   { id:'digits', g:1, name:'Lucky Digits',    icon:'gem',   desc:l=>`Bonus numbers show up on ${18+l*4}% of tickets`, max:6, cost:pc(6,1.6) },
   { id:'sup',    g:1, name:'Super Magnet',    icon:'sun',   desc:l=>`Super jackpots are ${l*25}% likelier`, max:6, cost:pc(9,1.6) },
@@ -259,7 +266,7 @@ const D = () => ({
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
   own:{}, eq:{coin:'best',flakes:'foil',foil:'stock',back:'red',felt:'green',rig:'shop'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
-  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:6, cold:0, hi:{}, bin:0, pend:0, tray:[], wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
+  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:7, cold:0, hi:{}, bin:0, pend:0, tray:[], feed:[], orders:[], jam:'', armOn:true, armKeep:false, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
   set:{tips:true,sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0, tips:{}, coin:0,
   st:{tickets:0,wins:0,best:0,streak:0,bestStreak:0,cans:0,golden:0,jackpots:0,spins:0,hands:0,bjs:0,balls:0,roul:0,crash:0,bestCrash:0,flips:0,flipRow:0,bestFlip:0,wheel:0,clov:0,busts:0,played:0},
 });
@@ -277,7 +284,9 @@ export function load(raw){
     if(was<3){ // tickets used to level up by scratching, then for a short while with money. Both turn into XP
       const old=j.tl||{}; for(const t of TICKETS){ const a=(S.tn[t.id]||0)*5, b=old[t.id]?xpFor(old[t.id]):0; if(a||b) S.xp[t.id]=Math.max(S.xp[t.id]||0,a,b); } delete S.tl; } if(S.tkN){ ['penny','sevens','cherry','cow','gold','shark','dragon','moon','hole','last'].forEach((k,i)=>{ if(S.tkN[i]) S.tn[k]=Math.max(S.tn[k]||0,S.tkN[i]); }); delete S.tkN; } if(typeof S.sel!=='string'||!TICKETS.some(t=>t.id===S.sel)) S.sel='penny'; if(!opened(tk(S.sel))) S.sel=page(topLv()).filter(opened).pop().id; if(was<6){ // karma became rebirth coins. Everything it ever earned comes back doubled, to spend on the new list
         S.rc=Math.round((j.karmaAll||0)*2); S.rcAll=S.rc; S.perks={}; S.runJ=Math.min((j.st||{}).jackpots||0,Object.values(j.jk||{}).reduce((a,b)=>a+b,0)); delete S.karma; delete S.karmaAll; }
-      S.prog=6; } }catch(e){} applyPerks();
+      if(was<7&&S.upg.robo){ // Mini used to buy whatever you had picked and cut any coat. It keeps doing what it could do
+        const d=tk(S.sel); S.upg.feed=1; S.orders=d.risky?[]:[d.id]; S.upg.teeth=Math.max(0,Math.min(14,Math.ceil((Math.max(d.n0,S.upg.sharp||0)-8)/3))); }
+      S.prog=7; } }catch(e){} applyPerks();
   return S;
 }
 function merge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]) merge(a[k],b[k]); else if(b[k]!=null) a[k]=b[k]; } return a; }
@@ -293,6 +302,8 @@ const LUCKY=.006; // how much each luck level leans the prizes toward the big on
 // With just enough luck you win about 28% of the time early on and 20% at the end. Fall behind and it drops off fast. Every level past it closes in on 95%, so old cards become close to a sure thing
 export function winP(l,d){ const odds=d?d.odds||(d.risky?.34:1):1, x=l-(d?d.luck:0), base=(.28-.0052*(d?d.lv:0))*odds; if(x<0) return Math.max(.004,base*Math.exp(x/6.5)); const top=d&&d.risky?.8:.95; return top-(top-base)*Math.exp(-x/(10/Math.sqrt(odds))); }
 export function goldP(l){ return .01+.01*l+.01*P('gtouch'); }
+// Mini's feeder, how hard a coat its teeth can cut, how long a jam lasts, and how fast the arm sorts
+export const feedCap = l => 4+2*l, feedN = () => S.feed.reduce((a,q)=>a+q.n,0), miniEdge = (l=U('teeth')) => 8+3*l+3*P('fang'), tooHard = d => d.need>miniEdge(), jamSecs = (l=U('oil')) => 30-4*l, armSecs = l => 4.6/(1+.3*(l-1));
 export const miniSecs = l => 7/(1+.3*(l-1))/(1+.2*P('over')), miniCap = l => Math.min(12,3+l)+2*P('tray'); // how fast Mini Chomper eats on a thin coat, and how many cards its tray holds
 export const sharpAt = () => .94;
 export function power(l){ return 1.25**l; }
@@ -363,9 +374,10 @@ export function earn(x){ S.money+=x; if(x>0){ S.run+=x; S.life+=x; } if(S.money>
 export function spend(x){ if(S.money+1e-9<x) return false; S.money=Math.max(0,S.money-x); return true; }
 
 // The end of a life: your jackpots turn into rebirth coins and everything money bought is gone. You get to spend them before you wake up
-export function die(share=1){ const c=Math.floor(reborn()*share); S.rc+=c; S.rcAll+=c; S.runJ=0; S.resets++; S.dead=1; S.fin=null; S.money=0; S.pend=0; S.tray=[]; save(); return c; }
+export function die(share=1){ const c=Math.floor(reborn()*share); S.rc+=c; S.rcAll+=c; S.runJ=0; S.resets++; S.dead=1; S.fin=null; S.money=0; S.pend=0; S.tray=[]; S.feed=[]; S.orders=[]; S.jam=''; save(); return c; }
 export function wake(){ const keep=P('loyal')*10, m=P('muscle')*.15, top=P('regular'); S.dead=0; S.finDone=0; S.finSeen=0; S.run=0; S.runJ=0; S.st.streak=0; S.fin=null;
-  S.crew=S.crew.map(n=>Math.min(n,keep)); S.coin=P('sharp'); S.upg={}; const u=(id,l)=>{ if(l) S.upg[id]=l; }; u('sharp',P('sharp')*EDGE_STEP); u('luck',P('luck')*2); u('robo',P('bot')&&P('bot')*2-1); u('street',P('street')*4); u('payout',P('print')*3);
+  S.crew=S.crew.map(n=>Math.min(n,keep)); S.coin=P('sharp'); S.upg={}; const u=(id,l)=>{ if(l) S.upg[id]=l; }; u('sharp',P('sharp')*EDGE_STEP); u('luck',P('luck')*2); u('robo',P('bot')&&P('bot')*2-1); u('street',P('street')*4); u('payout',P('print')*3); u('arm',P('hand')); if(P('supply')) u('feed',1);
+  S.feed=[]; S.orders=[]; S.jam='';
   S.tk=LV.map((_,i)=>i<=top?1:0); S.jk={}; S.won={}; S.dry=0; S.tn={}; if(top) LV.forEach((L,i)=>{ if(i<=top) L.t.forEach(id=>S.won[id]=1); if(i<top) S.jk[i]=L.jackpots; }); for(const k in S.xp) S.xp[k]=Math.round(S.xp[k]*m);
   S.homeMax=P('deed'); S.viewHome=-1; S.casino=!!P('member'); S.games={wheel:true}; S.pend=0; S.tray=[]; S.money=CASH[P('start')]||0; S.sel='penny'; const can=TICKETS.filter(t=>opened(t)&&!t.risky&&!t.odds&&t.price*4<=S.money); if(can.length) S.sel=can.at(-1).id; applyPerks(); save(); }
 
@@ -410,6 +422,8 @@ export const ACH = [
   ['cat32','Regular','Try 32 different tickets',()=>collected()>=32],
   ['cat10','Browser','Try 10 different tickets',()=>collected()>=10],
   ['cat28','Full Catalog','Try every ticket there is',()=>collected()>=TICKETS.length],
+  ['jam','Percussive Maintenance','Jam Mini Chomper 10 times',()=>(S.st.jams||0)>=10],
+  ['arm','Look, No Hands','Have the Sorting Arm sort 100 cards',()=>(S.st.sorted||0)>=100],
   ['neon','Lights On','Win on every neon ticket',()=>TICKETS.every(t=>t.look!=='neon'||S.won[t.id])],
   ['lux','Old Money','Win on every black tie ticket',()=>TICKETS.every(t=>t.look!=='lux'||S.won[t.id])],
   ['red','In the Red','Redeem a ticket that costs you money',()=>(S.st.red||0)>=1],

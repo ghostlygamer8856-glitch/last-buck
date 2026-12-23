@@ -18,8 +18,8 @@ export class Body{
     if(this.s.flat){ up.set(this.s.flat==='x'?1:0,this.s.flat==='y'?1:0,this.s.flat==='z'?1:0).applyQuaternion(this.q); const s=up.y<0?-1:1; if(Math.abs(up.y)<.999999){ a.set(0,s,0); q.setFromUnitVectors(up,a); this.q.premultiply(q); } this.p.y=this.s.h/2; } this.asleep=true; this.v.set(0,0,0); this.w.set(0,0,0); }
   wake(){ this.asleep=false; this.still=0; this.age=0; }
 }
-export function stepBodies(list,dt,lim={x:1.65,z0:-1.05,z1:1.95}){ const n=clamp(Math.ceil(dt*180),1,9), h=dt/n;
-  for(let k=0;k<n;k++){ for(const b of list){ if(b.asleep) continue; b.step(h); if(Math.abs(b.p.x)>lim.x){ b.p.x=Math.sign(b.p.x)*lim.x; b.v.x*=-.4; } if(b.p.z<lim.z0){ b.p.z=lim.z0; b.v.z*=-.4; } if(b.p.z>lim.z1){ b.p.z=lim.z1; b.v.z*=-.4; }
+export function stepBodies(list,dt,lim={x:1.65,z0:-1.05,z1:1.95}){ const X1=lim.x1??lim.x, n=clamp(Math.ceil(dt*180),1,9), h=dt/n;
+  for(let k=0;k<n;k++){ for(const b of list){ if(b.asleep) continue; b.step(h); if(b.p.x>X1||b.p.x<-lim.x){ b.p.x=clamp(b.p.x,-lim.x,X1); b.v.x*=-.4; } if(b.p.z<lim.z0){ b.p.z=lim.z0; b.v.z*=-.4; } if(b.p.z>lim.z1){ b.p.z=lim.z1; b.v.z*=-.4; }
       if(b.s.flat&&b.age>1.1&&b.p.y<b.s.R*1.3){ up.set(0,b.s.flat==='y'?1:0,b.s.flat==='z'?1:0).applyQuaternion(b.q); const s=up.y<0?-1:1; a.set(0,s,0); w.crossVectors(up,a); if(w.lengthSq()<1e-4&&Math.abs(up.y)<.5) w.set(1,0,0); b.w.addScaledVector(w,h*26); }
       if(b.still>.16||b.age>3.4) b.settle(); }
     for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){ const A=list[i],B=list[j]; if(A.asleep&&B.asleep) continue; const dx=B.p.x-A.p.x,dz=B.p.z-A.p.z,dy=B.p.y-A.p.y,R=(A.s.R+B.s.R)*.92; if(Math.abs(dy)>.45) continue; const d=Math.hypot(dx,dz)||.01; if(d>=R) continue; const nx=dx/d,nz=dz/d,g=(R-d); for(const [b,s] of[[A,-1],[B,1]]){ if(b.asleep){ if(g<.03) continue; b.wake(); } b.p.x+=nx*g*.14*s; b.p.z+=nz*g*.14*s; b.v.x+=nx*g*3*s; b.v.z+=nz*g*3*s; } } } }

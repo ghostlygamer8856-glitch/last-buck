@@ -63,3 +63,10 @@ export function heart(v=1){ tone(62,.2,'sine',.75*v,0,.6); tone(124,.1,'triangle
 export function toll(v=1){ [[147,.2],[294.6,.09],[441,.05],[349,.05]].forEach(([f,a])=>tone(f,2.6,'sine',a*v)); hiss(.05,900,.05*v); }
 // a cluster of wrong notes that gets worse every time
 export function dread(n=1){ [110,116.5,155.6,164.8,220,233].slice(0,2+n).forEach((f,i)=>tone(f*(n>3?.5:1),1.6+n*.3,'sawtooth',.05,i*.02,n>3?.7:1.03)); hiss(1.2,n>3?300:1800,.09,0,n>3?'lowpass':'bandpass'); }
+
+/* ---------- Mini Chomper and the arm ---------- */
+// gears that catch and slip: a stuttering growl, metal teeth skipping, and a screech over the top
+export function grind(d=.5,v=1){ for(let i=0;i<d*24;i++){ const w=i/24; tone(58+Math.random()*34,.055,'sawtooth',.17*v,w,.7); hiss(.035,700+Math.random()*2600,.17*v,w); if(i%3===0) tone(1500+Math.random()*1300,.07,'square',.022*v,w+Math.random()*.03,.8); } tone(560+Math.random()*160,d,'sawtooth',.026*v,0,.72); }
+export function jam(){ tone(130,.5,'sawtooth',.24,0,.2); hiss(.3,500,.4,0,'lowpass'); tone(1900,.05,'square',.06,.02); tone(1300,.07,'square',.05,.13); hiss(1.3,3200,.07,.25,'highpass'); }
+export function whack(){ tone(210+Math.random()*50,.12,'square',.1,0,.5); tone(1250+Math.random()*350,.16,'sine',.09); hiss(.05,1500,.22); }
+export function servo(d=.4,up=1.35,v=1){ tone(205,d,'sawtooth',.011*v,0,up); tone(411,d*.95,'triangle',.02*v,.01,up); tone(1240,d*.8,'sine',.006*v,.02,up); }
