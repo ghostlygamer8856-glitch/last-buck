@@ -301,4 +301,4 @@ h2,h3,p{margin:0}
 /* neon and black tie in the lists */
 .tix.neon canvas{box-shadow:0 0 0 1px #ff5ab8,0 0 11px rgba(255,90,184,.85)}.tix.lux canvas{box-shadow:0 0 0 1px #ffd34a,0 0 9px rgba(255,211,74,.6)}.catt.neon canvas{box-shadow:0 0 0 1px #ff5ab8,0 2px 14px rgba(255,60,170,.6)}.catt.lux canvas{box-shadow:0 0 0 1px #d9a01c,0 4px 12px rgba(120,80,0,.5)}
 .cath.neon:not(.shut) .ci{background:#170a26;box-shadow:inset 0 0 0 2px #ff5ab8,0 0 10px rgba(255,90,184,.8)}.cath.lux:not(.shut) .ci{background:#1a1220;box-shadow:inset 0 0 0 3px #d9a01c}
-.pbt:not(.menu) button{white-space:nowrap}
+.pbt:not(.menu){gap:8px}.pbt:not(.menu) button{white-space:nowrap;flex:none;padding-inline:9px}.pbt:not(.menu) button:not(:last-child){padding-inline:2px}
