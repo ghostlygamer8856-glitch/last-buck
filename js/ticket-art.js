@@ -1,15 +1,16 @@
 // Prints the ticket face and the foil on top of it.
 import { icon } from './icons.js';
-import { $s } from './state.js';
+import { $s, S as SAVE } from './state.js';
 import { cv, rnd, pick } from './gfx.js';
 import { MODES, lab } from './modes.js';
 import { lux, luxText } from './lux.js';
-import { LOOKS, dress, foilLook } from './looks.js';
+import { LOOKS, dress, foilLook, lastFace } from './looks.js';
 export const TW=704, TH=968;
 const FN='Bungee, Impact, sans-serif';
 const fit=(c,t,f,size,w)=>{ c.font=`${size}px ${f}`; while(c.measureText(t).width>w&&size>12){size-=2;c.font=`${size}px ${f}`;} return size; };
 // t only needs { cells } for a thumbnail. scale shrinks the whole print
 export function face(def,t,golden,scale=1){ return cv(TW*scale,TH*scale,c=>{ c.scale(scale,scale); const W=TW,H=TH;
+  if(def.final){ lastFace(c,t,def,W,H,SAVE.finTries||0); for(const k of t.cells) drawCell(c,k); return; }
   const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,golden?'#ffe07a':def.bg[0]); g.addColorStop(1,golden?'#b97a08':def.bg[1]); c.fillStyle=g; c.fillRect(0,0,W,H);
   const L=!golden&&LOOKS[def.look]; if(L) L.back(c,def,W,H); else {
   c.save(); c.translate(W/2,150); c.globalAlpha=.13; c.fillStyle=golden?'#fff':def.pop; for(let i=0;i<18;i++){ c.rotate(Math.PI/9); c.beginPath(); c.moveTo(0,0); c.lineTo(-70,900); c.lineTo(70,900); c.fill(); } c.restore();
@@ -28,12 +29,12 @@ export function face(def,t,golden,scale=1){ return cv(TW*scale,TH*scale,c=>{ c.s
 // bonus tickets: the lucky number is printed in diamond, and the scratch box next to it hides yours
 function bonusStrip(c,t){ c.save(); c.fillStyle='#1d0b34'; c.beginPath(); c.roundRect(212,858,462,86,16); c.fill(); c.strokeStyle=lux(c,'gold',212,858,674,944); c.lineWidth=5; c.stroke(); c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#ffe14a'; c.font='800 21px "Barlow Semi Condensed", sans-serif'; c.fillText('LUCKY NUMBER',326,876); c.font='56px '+FN; luxText(c,t.bonus.lucky,326,915,'dia',56); c.restore(); drawCell(c,t.bx); }
 const PIP={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,1],[-1,1],[1,-1]],5:[[-1,-1],[1,1],[-1,1],[1,-1],[0,0]],6:[[-1,-1],[1,1],[-1,1],[1,-1],[-1,0],[1,0]]};
-export function drawCell(c,k,hit){ const {x,y,w,h}=k,cx=x+w/2,cy=y+h/2; const rich=!hit&&!k.neg&&!k.bonus&&(k.v||k.pay||0), L=!k.bonus&&!(rich>=10)&&LOOKS[k.look], nx=L&&k.look==='neon', INK=nx?'#ffffff':'#1a1220'; c.save(); c.fillStyle=hit===2?'#ffd0cc':hit?'#fff27a':k.prize?'#eafff0':'#fffdf6'; if(L) L.cell(c,k,hit); else { if(rich>=10) c.fillStyle=lux(c,rich>=500?'prism':rich>=50?'dia':'gold',x,y,x+w,y+h); c.beginPath(); c.roundRect(x,y,w,h,14); c.fill(); if(rich>=10){ c.globalAlpha=.55; c.fillStyle='#fff'; c.beginPath(); c.moveTo(x+w*.12,y); c.lineTo(x+w*.3,y); c.lineTo(x+w*.1,y+h); c.lineTo(x,y+h*.62); c.lineTo(x,y+h*.4); c.fill(); c.globalAlpha=1; } c.lineWidth=hit?9:3; c.strokeStyle=hit?'#e5202e':'rgba(0,0,0,.35)'; c.stroke(); } c.textAlign='center'; c.textBaseline='middle'; const red=k.neg?(nx?'#ff6a75':'#d3122a'):INK; c.fillStyle=INK;
+export function drawCell(c,k,hit){ const {x,y,w,h}=k,cx=x+w/2,cy=y+h/2; const rich=!hit&&!k.neg&&!k.bonus&&(k.v||k.pay||0), L=!k.bonus&&!(rich>=10)&&LOOKS[k.look], nx=L&&(k.look==='neon'||k.look==='last'), INK=nx?'#ffffff':'#1a1220'; c.save(); c.fillStyle=hit===2?'#ffd0cc':hit?'#fff27a':k.prize?'#eafff0':'#fffdf6'; if(L) L.cell(c,k,hit); else { if(rich>=10) c.fillStyle=lux(c,rich>=500?'prism':rich>=50?'dia':'gold',x,y,x+w,y+h); c.beginPath(); c.roundRect(x,y,w,h,14); c.fill(); if(rich>=10){ c.globalAlpha=.55; c.fillStyle='#fff'; c.beginPath(); c.moveTo(x+w*.12,y); c.lineTo(x+w*.3,y); c.lineTo(x+w*.1,y+h); c.lineTo(x,y+h*.62); c.lineTo(x,y+h*.4); c.fill(); c.globalAlpha=1; } c.lineWidth=hit?9:3; c.strokeStyle=hit?'#e5202e':'rgba(0,0,0,.35)'; c.stroke(); } c.textAlign='center'; c.textBaseline='middle'; const red=k.neg?(nx?'#ff6a75':'#d3122a'):INK; c.fillStyle=INK;
   if(k.bonus){ const n=k.num3, sz=h*.8, gap=w/3; c.fillStyle='#fffdf6'; for(let i=0;i<3;i++){ const X=x+gap*(i+.5), on=k.open&&n[i]===k.lucky[i]; c.fillStyle=on?lux(c,'gold',X-gap/2,y,X+gap/2,y+h):'#efe6ff'; c.beginPath(); c.roundRect(X-gap*.45,y+h*.1,gap*.9,h*.8,9); c.fill(); c.fillStyle=on?'#4a1d00':'#1d0b34'; c.font=`${sz*.86}px ${FN}`; c.fillText(n[i],X,cy+4); } }
   else if(k.card){ const r=k.card.s==='♥'||k.card.s==='♦'; c.fillStyle=r?'#d3122a':'#1a1220'; const wide=w>h*1.1; if(wide){ fit(c,k.card.r,FN,Math.min(76,h*.62),w*.45); c.fillText(k.card.r,cx-w*.17,cy+3); c.font=`${Math.min(84,h*.7)}px "Barlow Semi Condensed",serif`; c.fillText(k.card.s,cx+w*.2,cy+2); } else { fit(c,k.card.r,FN,74,w-14); c.fillText(k.card.r,cx,cy-h*.2); c.font=`${Math.min(92,h*.44)}px "Barlow Semi Condensed",serif`; c.fillText(k.card.s,cx,cy+h*.22); } }
   else if(k.dice){ const s=Math.min(w*.36,h*.5); k.dice.forEach((n,i)=>{ const dx=cx+(i?1:-1)*s*.62, dy=cy-h*.13; c.fillStyle=i?'#1a1220':'#e5202e'; c.beginPath(); c.roundRect(dx-s/2,dy-s/2,s,s,s*.2); c.fill(); c.fillStyle='#fff'; for(const [a,b] of PIP[n]){ c.beginPath(); c.arc(dx+a*s*.27,dy+b*s*.27,s*.09,0,7); c.fill(); } }); c.fillStyle='#1a1220'; fit(c,k.txt,FN,36,w-20); c.fillText(k.txt,cx,cy+h*.34); }
   else if(k.mark){ c.lineWidth=17; c.lineCap='round'; const s=Math.min(w,h)*.27; c.beginPath(); if(k.mark==='X'){ c.strokeStyle='#e5202e'; c.moveTo(cx-s,cy-s); c.lineTo(cx+s,cy+s); c.moveTo(cx+s,cy-s); c.lineTo(cx-s,cy+s); } else { c.strokeStyle='#2f6fd0'; c.arc(cx,cy,s,0,7); } c.stroke(); }
-  else if(k.big){ c.font='74px '+FN; c.fillText(k.big,cx,cy+4); }
+  else if(k.big){ c.font=(k.huge?176:74)+'px '+FN; c.fillText(k.big,cx,cy+(k.huge?10:4)); }
   else if(k.num!=null){ if(k.hot) c.fillStyle=nx?'#ffe83a':'#e5202e'; if(k.txt){ fit(c,String(k.num),FN,k.hot?84:60,w-20); c.fillText(k.num,cx,cy-h*.14); c.fillStyle=nx?k.lc[0]:'#7a2a22'; fit(c,k.txt,FN,32,w-16); c.fillText(k.txt,cx,cy+h*.3); } else { fit(c,String(k.num),FN,66,w-20); c.fillText(k.num,cx,cy+4); } }
   else if(k.ic){ const s=Math.min(w*.62,h*(k.txt?.58:.8)); icon(c,k.ic,cx,k.txt?cy-h*.15:cy,s); if(k.txt){ c.fillStyle=red; fit(c,k.txt,FN,Math.min(46,h*.3),w-18); c.fillText(k.txt,cx,cy+h*.32); } }
   else if(k.txt){ c.fillStyle=red; fit(c,k.txt,FN,Math.min(58,h*.6),w-20); c.fillText(k.txt,cx,cy+4); } c.restore(); }

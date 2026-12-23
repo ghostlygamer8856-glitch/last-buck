@@ -1,5 +1,6 @@
 // Everything you hear is synthesised here, no audio files.
 import { S } from './state.js';
+let quiet=false, dr=null;
 let ac, master, mus, scr, scrGain, noiseBuf, started=false, next=0, step=0, mood=0;
 function build(){
   try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; return; }
@@ -39,7 +40,7 @@ const prog=[[[57,60,64,67],[62,65,69,72],[55,59,62,65],[60,64,67,71]],[[50,57,60
 const hz=m=>440*2**((m-69)/12);
 export function setMood(m){ mood=m; }
 export function musicTick(){
-  if(!ac||ac.state!=='running') return; mus.gain.setTargetAtTime(S.set.music?.16:0,ac.currentTime,.3); if(!S.set.music){ next=0; return; }
+  if(!ac||ac.state!=='running') return; mus.gain.setTargetAtTime(S.set.music&&!quiet?.16:0,ac.currentTime,quiet?.05:.3); if(!S.set.music||quiet){ next=0; return; }
   const sp=mood?.21:.27; if(next<ac.currentTime) next=ac.currentTime+.05; // after a gap, carry on from now instead of rushing through what was missed
   while(next<ac.currentTime+.6){
     const w=next-ac.currentTime,bar=(step>>3)%4,b=step%8,ch=prog[mood][bar];
@@ -53,3 +54,12 @@ export function musicTick(){
   }
 }
 export function buzz(p){ if(S.set.buzz&&navigator.vibrate) try{navigator.vibrate(p);}catch(e){} }
+
+/* ---------- for the end of the game ---------- */
+export const hush=v=>{ quiet=v; };
+// low strings that never resolve. v from 0 to 1
+export function drone(v){ if(!ac) return; if(v>0&&S.set.sfx&&(!dr||dr.ac!==ac)){ const g=ac.createGain(), f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=210; g.gain.value=0; f.connect(g); g.connect(master); const os=[55,55.6,82.1,116.9].map((q,i)=>{ const o=ac.createOscillator(), a=ac.createGain(); o.type='sawtooth'; o.frequency.value=q; a.gain.value=[.5,.5,.28,.16][i]; o.connect(a); a.connect(f); o.start(); return o; }); dr={ac,g,f,os}; } if(!dr) return; const t=dr.ac.currentTime; dr.g.gain.setTargetAtTime(v*.3,t,v?1.2:.08); dr.f.frequency.setTargetAtTime(170+v*170,t,1.5); if(!v){ const d=dr; dr=null; setTimeout(()=>d.os.forEach(o=>{ try{ o.stop(); }catch(e){} }),900); } }
+export function heart(v=1){ tone(62,.2,'sine',.75*v,0,.6); tone(124,.1,'triangle',.16*v,0,.6); tone(54,.24,'sine',.6*v,.23,.6); tone(108,.1,'triangle',.1*v,.23,.6); }
+export function toll(v=1){ [[147,.2],[294.6,.09],[441,.05],[349,.05]].forEach(([f,a])=>tone(f,2.6,'sine',a*v)); hiss(.05,900,.05*v); }
+// a cluster of wrong notes that gets worse every time
+export function dread(n=1){ [110,116.5,155.6,164.8,220,233].slice(0,2+n).forEach((f,i)=>tone(f*(n>3?.5:1),1.6+n*.3,'sawtooth',.05,i*.02,n>3?.7:1.03)); hiss(1.2,n>3?300:1800,.09,0,n>3?'lowpass':'bandpass'); }

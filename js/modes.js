@@ -30,6 +30,8 @@ const CARDBOX={x:62,y:510,s:82,g:6};
 const cnt=t=>t.cells.filter(c=>c.open&&c.good).length;
 export function soFar(t){ const M=MODES[t.d.mode], all=t.cells.every(c=>c.open), full=t.net!==undefined?t.net:t.m; if(!full) return 0; if(all) return full; if(M.got) return M.got(t)||0; if(t.cells.some(c=>c.pay)){ const p=t.cells.filter(c=>c.pay), o=p.filter(c=>c.open&&(!c.need||c.need.every(q=>q.open))); return o.length===p.length?full:o.reduce((a,c)=>a+c.pay,0); } return t.win.length&&t.win.every(c=>c.open)?full:0; }
 export const MODES={
+  // The Last Ticket. The odds are settled before it is printed. Only which box breaks your heart waits for your finger
+  last:{ how:'Three numbers. Match all three.', cells:()=>grid(3,1,70,482,564,262,22).map(c=>({...c,huge:1})), build(t){ t.touched=0; t.cells.forEach((c,i)=>{ c.i=i; c.want=t.fin.lucky[i]; c.big=c.want; }); }, fate(t,k){ t.touched++; if(!t.fin.win&&t.touched===t.fin.miss){ const w=+k.want, near=[w-1,w+1].filter(x=>x>=0&&x<10); k.big=''+pick(near); } } },
   match6:{ how:'Uncover three of the same symbol to win. Every symbol has its own prize.', cells:()=>grid(2,3,62,300,580,530,18), early:1, build(t){ match(t,t.cells,t.m); } },
   match9:{ how:'Nine boxes. Three of the same symbol wins, and every symbol has its own prize.', cells:()=>grid(3,3,54,300,596,540), early:1, build(t){ match(t,t.cells,t.m); } },
   mult:{ how:'Match three symbols to win their prize, then scratch the box at the bottom to multiply it by up to 10.', cells:()=>[...grid(3,3,54,292,596,408,12),{x:204,y:738,w:296,h:104}], early:1,
