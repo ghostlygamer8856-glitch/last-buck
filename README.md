@@ -32,7 +32,7 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/state.js` | Every price, payout and formula, plus saving |
 | `js/scratch.js` | Tickets, scratching, junk pickups, the bot |
 | `js/modes.js` | The rules for every kind of ticket |
-| `js/bot.js` | The Scratch-Bot beside the machine |
+| `js/mini.js` | Mini Chomper, which scratches tickets for you |
 | `js/skins.js` | Looks for the machine, bought with clovers |
 | `js/stage.js` | Keeps the machine quiet while you are on other screens |
 | `js/slip.js` | The payout slip on the machine: symbols, prizes and XP |

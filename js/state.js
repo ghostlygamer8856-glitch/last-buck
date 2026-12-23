@@ -143,7 +143,7 @@ export const UPG = [
   { id:'sharp',  name:'Sharper Edge',    desc:l=>`Scratch power ${fx(power(l))}. Next ${fx(power(l+1))}. Thick coats need it`, base:25, g:2.7, max:20, icon:'star' },
   { id:'golden', name:'Golden Touch',    desc:l=>`${pct(goldP(l))} of tickets are golden and pay 10×`, base:400, g:3.2, max:16, icon:'nugget' },
   { id:'combo',  name:'Hot Streak',      desc:l=>`Each win in a row adds ${l*4}%. Next ${(l+1)*4}%`, base:300, g:4, max:12, icon:'fire' },
-  { id:'robo',   name:'Scratch-Bot',     desc:l=>l?`Scratches for you at speed ${l}`:'A robot hand that scratches for you', base:2500, g:5.5, max:12, icon:'bot' },
+  { id:'robo',   name:'Mini Chomper',    desc:l=>l?`Eats a ticket every ${miniSecs(l).toFixed(1)}s, tray holds ${miniCap(l)}. Next ${miniSecs(l+1).toFixed(1)}s and ${miniCap(l+1)}`:'A small Chomper that scratches tickets for you. Tap a card to redeem or shred it', base:2500, g:5.5, max:12, icon:'bot' },
   { id:'crew',   name:'Crew Snacks',     desc:l=>`Crew earns ${fx(1.25**l)}. Next ${fx(1.25**(l+1))}`, base:900, g:3.4, max:100, icon:'pizza' },
   { id:'night',  name:'Night Shift',     desc:l=>`Away pay: ${20+l*10}% for up to ${2+l*2} h`, base:5e3, g:7, max:8, icon:'moon' },
   { id:'edge',   name:'House Friend',    desc:l=>`Casino wins pay ${l}% extra. Next ${l+1}%`, base:1e6, g:9, max:10, icon:'chip' },
@@ -172,7 +172,7 @@ export const PERKS = [
   { id:'magnet', name:'Clover Magnet',  desc:l=>`Lucky clovers show up ${l*25}% more often`, max:4, cost:l=>3*2**l },
   { id:'gild',   name:'Gilded',         desc:l=>`Golden tickets pay ${10+l*5}×`, max:6, cost:l=>4*2.4**l|0 },
   { id:'loyal',  name:'Loyal Crew',     desc:l=>`Keep ${l*10} of each hire when you reset`, max:3, cost:l=>10*5**l },
-  { id:'bot',    name:'Bot Buddy',      desc:l=>`Start with Scratch-Bot level ${l}`, max:5, cost:l=>5*2.5**l|0 },
+  { id:'bot',    name:'Bot Buddy',      desc:l=>`Start with Mini Chomper level ${l}`, max:5, cost:l=>5*2.5**l|0 },
   { id:'nerve',  name:'Nerves of Steel',desc:l=>`Double or Nothing wins ${50+l*2}% of the time`, max:5, cost:l=>6*2**l },
 ];
 
@@ -200,7 +200,7 @@ const D = () => ({
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
   own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green',rig:'shop'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
-  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:3, cold:0, hi:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
+  ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:3, cold:0, hi:{}, bin:0, pend:0, tray:[], wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
   set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0,
   st:{tickets:0,wins:0,best:0,streak:0,bestStreak:0,cans:0,golden:0,jackpots:0,spins:0,hands:0,bjs:0,balls:0,roul:0,crash:0,bestCrash:0,flips:0,flipRow:0,bestFlip:0,wheel:0,clov:0,busts:0,played:0},
 });
@@ -227,6 +227,7 @@ export const luckFor = lv => 1.65*lv;
 export function winP(l,d){ const lv=d?d.lv:0, odds=d?d.odds||(d.risky?.34:1):1, x=l-luckFor(lv), base=.28*odds; if(x<0) return base*Math.exp(x/18); const top=d&&d.risky?.8:.95; return top-(top-base)*Math.exp(-x/(11/Math.sqrt(odds))); }
 export const EDGE = l => { const top=topLv(), n=TICKETS.find(t=>t.lv===top&&!t.risky), o=TICKETS[0]; return top?`${LV[top].name} ${(winP(l,n)*100).toFixed(0)}%, ${LV[0].name} ${(winP(l,o)*100).toFixed(0)}%`:`${LV[0].name} ${(winP(l,o)*100).toFixed(0)}%`; };
 export function goldP(l){ return .01+.01*l; }
+export const miniSecs = l => 7/(1+.3*(l-1)), miniCap = l => Math.min(12,3+l); // how fast Mini Chomper eats on a thin coat, and how many cards its tray holds
 export function sharpAt(l){ return Math.max(.9,.95-.003*l); }
 export function power(l){ return 1.24**l; }
 function pct(x){ return (x*100).toFixed(x<.1?1:0)+'%'; }
@@ -291,7 +292,7 @@ export function prestige(share=1){
   S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; if(P('bot')) S.upg.robo=P('bot');
   S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.xp={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
   S.casino=false; S.games={wheel:true}; S.run=0; S.st.streak=0;
-  S.pend=0; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
+  S.pend=0; S.tray=[]; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
   save(); return k;
 }
 
