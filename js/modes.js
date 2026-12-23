@@ -59,3 +59,14 @@ export const MODES={
   hit21:{ how:'Uncover cards one at a time to get close to 21. Sell at 18 or higher. Go over 21 and you lose.', live:1, cells:()=>grid(3,2,62,296,580,380,16), build(t){ t.n=0; t.cells.forEach(c=>{ const r=1+(Math.random()*13|0); c.card={r:r===1?'A':r===11?'J':r===12?'Q':r===13?'K':''+r,s:pick(SU)}; c.pts=r===1?11:Math.min(10,r); }); t.f=t.ev*s21; }, art(c,t,d){ const f=t.ev?t.ev*s21:1; table(c,t,[21,20,19,18].map(x=>[''+x,$s(P21[x]*f*t.unit)]),52,716,606,46,d,2); }, step(t,k){ t.n++; t.tot=tot21(t.cells.filter(c=>c.open)); if(t.tot>21) return 'bust'; if(t.tot===21) t.jack=1; return t.tot===21||t.n===6?'full':0; }, value:t=>t.n?pay21(t.tot)*t.f:0, next:t=>'You have '+t.tot+(t.tot<18?'. Sell from 18':''), bot:t=>t.tot>=18, bustMsg:'BUST' },
   debt:{ how:'Green boxes add, red boxes subtract. After three boxes you can sell for the total, good or bad. If it ends up ugly, shred it.', live:1, risky:1, cells:()=>grid(3,3,54,300,596,540), build(t){ t.n=0; t.sum=0; const f=t.ev/DEBT_EV; shuffle([.5,.8,1,1.6,4,-1,-1.5,-2.5,-4.5]).forEach((v,i)=>{ const c=t.cells[i]; c.v2=v*f; c.neg=v<0; c.good=v>0; c.ic=v<0?'skull':'cash'; c.txt=(v<0?'−':'+')+$s(Math.abs(v)*f*t.unit); }); }, step(t,k){ t.n++; t.sum+=k.v2; return t.n===9?'full':0; }, value:t=>t.sum, min:3, next:t=>t.n<3?(3-t.n)+' more before you can sell':'Add it up before you sell', bot:t=>t.n>=3&&t.sum>=1.8*t.ev/DEBT_EV },
 };
+
+/* what a ticket pays, best prize first: { l: what you did, m: multiple of the unit, p: chance, if it is a fixed one } */
+const WIN={1:'Tiny win',2:'Small win',3:'Fair win',5:'Good win',10:'Big win',50:'Huge win',500:'Top prize'}, HAND={}; HN.forEach(([n,m])=>HAND[m]=n);
+export function payTable(d,ev,odds){ const m=d.mode, out=[];
+  if(m==='bomb'||m==='climb'){ const t={d,unit:1,ev,win:[],cells:MODES[m].cells()}; MODES[m].build(t); let p=1; t.steps.forEach((v,i)=>{ p*=m==='bomb'?(9-i)/(12-i):2/3; if(i+1>=MODES[m].min) out.push({l:(i+1)+(m==='bomb'?' safe boxes':' rows up'),m:v,p}); }); }
+  else if(m==='hit21') for(const k of [18,19,20,21]) out.push({l:k===21?'Exactly 21':'Stop on '+k,m:P21[k]*ev*s21});
+  else if(m==='pick') out.push({l:'Find the cash',m:5.1*ev/1.7,p:1/3},{l:'Rare bonus box',m:18*ev/1.7,p:.04/3});
+  else if(m==='debt') for(const v of [-4.5,-2.5,-1.5,-1,.5,.8,1,1.6,4]) out.push({l:v<0?'Red box':'Green box',m:v*ev/DEBT_EV});
+  else if(m==='curse'){ const lose=1-odds.reduce((a,[,p])=>a+p,0); for(const v of [20,10,5,3,2,1]) out.push({l:'Match three reds',m:-v,p:lose/12}); odds.forEach(([v,p])=>out.push({l:'Match three',m:v,p})); }
+  else odds.forEach(([v,p],i)=>{ if(m==='streak'&&v===500){ out[out.length-1].p+=p; return; } out.push({l:m==='poker'?HAND[v]:m==='collect'?(i+3)+' found':m==='keno'?(i+2)+' matched':m==='streak'?(i+2)+' in a row':WIN[v],m:v,p}); });
+  return out.reverse(); }

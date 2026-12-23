@@ -195,7 +195,7 @@ export const AVATAR = {
 
 const D = () => ({
   v:1, money:0, run:0, life:0, peak:0, clovers:5, karma:0, karmaAll:0, resets:0,
-  tk:LV.map((_,i)=>i?0:1), tn:{}, sel:'penny',
+  tk:LV.map((_,i)=>i?0:1), tn:{}, tl:{}, sel:'penny',
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
   own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
@@ -242,7 +242,12 @@ export const masteryLv = id => TMILES.filter(x=>(S.tn[id]||0)>=x).length;
 export const mastery = id => 1.15**masteryLv(id);
 export const collected = () => TICKETS.filter(t=>S.got[t.id]).length;
 export const setMult = () => 1+.02*collected();
-export const ticketMult = id => 1.1**U('payout')*mastery(id)*setMult()*globalMult()**.4*(frenzyOn()?Math.sqrt(fren.mult):1);
+// money buys levels on a single ticket. Each one adds a fifth to every prize on it
+export const TLMAX=9;
+export const tkLv = id => S.tl[id]||0;
+export const tkMult = l => 1+.2*l;
+export const tkCost = id => TICKETS.find(t=>t.id===id).price*6*1.8**tkLv(id);
+export const ticketMult = id => tkMult(tkLv(id))*1.1**U('payout')*mastery(id)*setMult()*globalMult()**.4*(frenzyOn()?Math.sqrt(fren.mult):1);
 export const comboMult = () => 1+.04*U('combo')*Math.min(S.st.streak,25);
 export const upgCost = id => { const u=UPG.find(x=>x.id===id); return u.base*u.g**U(id); };
 export const pickupVal = () => 1.7**U('street')+income()*.1;
@@ -258,6 +263,7 @@ export function rollTier(luck,odds=1){
   for(let i=0;i<w.length;i++){ r-=w[i]; if(r<=0) return TIERS[i][0]; }
   return 1;
 }
+export function tierOdds(luck,odds=1){ let tot=0; const w=TIERS.map(([m,p],i)=>{ const x=p*(1+LUCKY*luck)**i; tot+=x; return x; }); return TIERS.map(([m],i)=>[m,winP(luck)*odds*w[i]/tot]); }
 export function evTicket(luck){ let tot=0,e=0; TIERS.forEach(([m,p],i)=>{const x=p*(1+LUCKY*luck)**i;tot+=x;e+=x*m;}); return winP(luck)*e/tot; }
 
 export const listeners=[];
@@ -269,7 +275,7 @@ export function prestige(share=1){
   const k=Math.floor(karmaGain()*share); S.karma+=k; S.karmaAll+=k; S.resets++;
   const keep=P('loyal')*10;
   S.crew=S.crew.map(n=>Math.min(n,keep)); S.upg={}; if(P('bot')) S.upg.robo=P('bot');
-  S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
+  S.tk=LV.map((_,i)=>i?0:1); S.tn={}; S.tl={}; S.won={}; S.jk={}; S.dry=0; S.sel='penny'; S.home=0; S.homeMax=0; S.viewHome=-1;
   S.casino=false; S.games={wheel:true}; S.run=0; S.st.streak=0;
   S.pend=0; S.money=[0,500,2e4,1e6,1e8,1e10][P('start')]||0;
   save(); return k;
