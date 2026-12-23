@@ -8,7 +8,7 @@ import { floatText,toast } from './dom.js';
 import { PW,PH } from './ticket-mesh.js';
 const S=()=>G.S, BIN=30, FN='Bungee, Impact, sans-serif', FB='"Barlow Semi Condensed", sans-serif';
 export const TONE={ cyan:'#ffb02e', green:'#5fe06a', red:'#ff4a34', gold:'#ffd21f', off:'#6d675c' };
-const BW=2.95, K=BW/370, FRONT=.3; export const BASE_H=92*K+.03, BASE_Z=.18; const cOut=new THREE.Plane(new THREE.Vector3(0,0,1),-(BASE_Z+FRONT));
+const BW=2.95, K=BW/370, FRONT=.3; export const BASE_H=92*K+.03, BASE_Z=.34; const cOut=new THREE.Plane(new THREE.Vector3(0,0,1),-(BASE_Z+FRONT));
 let g, P={}, spot={x:195,y:600,w:370,h:92}, el=null, on_=[0,0,0,0], run=0, hot=0, hotTo=0, shake=0, press={main:0,shred:0}, live=0, tone='cyan', col=new THREE.Color(TONE.cyan), want=new THREE.Color(), last={}, flash=0;
 const F={ scr:[.03,.4], key:[.425,.8], btn:[.825,.975] }; // left and right edge of each part, as a share of the width. The invisible buttons in style.css match these
 function plate(w,h,res=4){ const c=cv(Math.round(w*res),Math.round(h*res)), t=tex(c), m=pln(w,h,new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false})); m.userData={c,t,w,h,res}; return m; }
