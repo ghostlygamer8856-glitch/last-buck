@@ -6,7 +6,7 @@ Play money only. Nothing in the game costs or pays real cash.
 
 ## What is in it
 
-- 64 scratch tickets at 16 stops with 25 ways to play, scratched by dragging a 3D coin
+- 73 scratch tickets in 17 catalogs, neon and black tie ones included, with 25 ways to play, scratched by dragging a 3D coin
 - Thicker coats on later tickets, high-risk tickets with huge prizes, and cursed ones that can cost you the run
 - Win on a ticket to unlock the next one, then hit jackpots to open the next catalog
 - A 3D ticket terminal that clamps, scans, pays and shreds
@@ -45,6 +45,8 @@ The live site is https://ghostlygamer8856-glitch.github.io/last-buck/ and GitHub
 | `js/people.js` | Crew room and closet |
 | `js/casino.js` | The casino floor and its games |
 | `js/house.js` | How hard the casino leans on you early on |
+| `js/ask.js` | What Pip answers when you tap him |
+| `js/looks.js` | The neon and black tie ticket designs |
 | `js/pip.js` | Pip, the pixel penny, his dialogue box and the tour |
 | `js/lux.js` | Silver, gold, diamond and prism text, and coin faces |
 | `js/gfx.js` | Renderer, materials, particles, coins, characters |

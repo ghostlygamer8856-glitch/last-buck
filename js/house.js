@@ -2,7 +2,7 @@
 // It eases off as you open catalogs and is completely straight from the sixth one on.
 import * as G from './state.js';
 const S=()=>G.S;
-export const heat=()=>[.85,.85,.85,.75,.7,.55,.45,.3,.15,0,0,0,0,0,0,0][G.topLv()]??0;
+export const heat=()=>[.85,.85,.85,.75,.7,.55,.45,.3,.15][G.topLv()]??0;
 // the mercy rule: your first go at each game, and any long cold streak, gets treated kindly
 export const mercy=(id,after=5)=>heat()>0&&(!(S().hi||{})[id]||(S().cold||0)>=after);
 export const lean=(p,id)=>(S().hi||{})[id]&&Math.random()<p*heat();

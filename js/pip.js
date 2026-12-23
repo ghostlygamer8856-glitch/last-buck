@@ -1,4 +1,4 @@
-// Pip, the pixel penny who shows you around. He talks in a little dialogue box under the cash and points at things.
+// Pip, the pixel penny who shows you around. He waits in the top corner. Tap him and he comes over to talk in a little dialogue box, and points at things.
 import { h,$q } from './dom.js';
 import { tone } from './audio.js';
 import { S } from './state.js';
@@ -18,24 +18,26 @@ function draw(c,mood,f){ c.clearRect(0,0,30,30); const p=(x,y,w,hh,col)=>{ c.fil
   const blink=f%14===13, ey=cy-1; for(const x of[-5,3]){ if(blink||mood==='happy'&&f%2){ p(cx+x,ey+1,3,1,K); } else if(mood==='sad'){ p(cx+x,ey,3,3,W); p(cx+x+1,ey+1,2,2,K); p(cx+x,ey-1,3,1,K); } else { p(cx+x,ey-1,3,4,K); p(cx+x,ey-1,1,1,W); if(mood==='shock') p(cx+x,ey-1,3,1,W); } } p(cx-7,cy+3,2,1,P); p(cx+6,cy+3,2,1,P);
   if(mood==='sad'){ p(cx-1,cy+4,3,1,K); p(cx-2,cy+5,1,1,K); p(cx+2,cy+5,1,1,K); } else if(talking&&f%2||mood==='shock'){ p(cx-1,cy+3,3,3,K); p(cx,cy+5,1,1,R); } else { p(cx-2,cy+3,1,1,K); p(cx+2,cy+3,1,1,K); p(cx-1,cy+4,3,1,K); } }
 /* ---------- the dialogue box ---------- */
-let el, cvs, txt, btns, ring, talking=false, timer=0, mood='idle', frame=0, cur=null, queue=[], env={}, tour=false;
-function build(){ cvs=h('canvas',{width:30,height:30}); txt=h('p'); btns=h('div.pbt'); el=h('div.pip',{hidden:true},cvs,h('div.pbx',{onclick:tap},h('b',{textContent:'Pip'}),txt,btns)); ring=h('div.pring',{hidden:true}); $q('#app').append(ring,el); setInterval(()=>{ if(!cur) return; frame++; draw(cvs.getContext('2d'),mood,frame); },170); }
-function say(s){ if(!el) build(); cur=s; mood=s.m||'idle'; const t=typeof s.t==='function'?s.t():s.t; el.hidden=false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); clearInterval(timer); let i=0; talking=true; txt.replaceChildren(h('span',{textContent:''}),h('u',{textContent:t})); btns.replaceChildren(); if(s.see){ const q=$q(s.at); q&&q.scrollIntoView({block:'center'}); } place(); draw(cvs.getContext('2d'),mood,frame);
-  const done=()=>{ clearInterval(timer); talking=false; txt.replaceChildren(h('span',{textContent:t})); btns.replaceChildren(...(s.opts?s.opts.map(([n,f])=>h('button',{textContent:n,onclick:e=>{ e.stopPropagation(); next(); f&&f(); }})):[tour&&!s.end?h('button.sk',{textContent:'Skip tour',onclick:e=>{ e.stopPropagation(); stop(); }}):'',s.wait?'':h('button',{textContent:s.end?'Got it':tour?'Next':'OK',onclick:e=>{ e.stopPropagation(); next(); }})])); }; say.done=done;
+let el, cvs, txt, btns, ring, talking=false, timer=0, mood='idle', frame=0, cur=null, queue=[], env={}, tour=false, corner, face, badge, hint=null;
+function build(){ cvs=h('canvas',{width:30,height:30}); txt=h('p'); btns=h('div.pbt'); el=h('div.pip',{hidden:true},cvs,h('div.pbx',{onclick:tap},h('b',{textContent:'Pip'}),txt,btns)); ring=h('div.pring',{hidden:true}); $q('#app').append(ring,el); setInterval(()=>{ frame++; if(cur) draw(cvs.getContext('2d'),mood,frame); else if(corner&&!corner.hidden) draw(face.getContext('2d'),badge.hidden?'idle':'wave',frame); },170); }
+function say(s){ if(!el) build(); cur=s; mood=s.m||'idle'; const t=typeof s.t==='function'?s.t():s.t; hint=null; if(corner) corner.hidden=true; el.hidden=false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); clearInterval(timer); let i=0; talking=true; txt.replaceChildren(h('span',{textContent:''}),h('u',{textContent:t})); btns.replaceChildren(); if(s.see){ const q=$q(s.at); q&&q.scrollIntoView({block:'center'}); } place(); draw(cvs.getContext('2d'),mood,frame);
+  const done=()=>{ clearInterval(timer); talking=false; txt.replaceChildren(h('span',{textContent:t})); btns.className='pbt'+(s.menu?' menu':''); btns.replaceChildren(...(s.opts?s.opts.map(([n,f])=>h('button',{textContent:n,onclick:e=>{ e.stopPropagation(); next(); f&&f(); }})):[tour&&!s.end?h('button.sk',{textContent:'Skip tour',onclick:e=>{ e.stopPropagation(); stop(); }}):'',s.wait?'':h('button',{textContent:s.end?'Got it':tour?'Next':'OK',onclick:e=>{ e.stopPropagation(); next(); }})])); }; say.done=done;
   timer=setInterval(()=>{ i+=2; txt.firstChild.textContent=t.slice(0,i); txt.lastChild.textContent=t.slice(i); if(i%6===0) tone(520+Math.random()*180,.035,'square',.022); if(i>=t.length) done(); },30); }
 function tap(){ if(!cur) return; if(talking) say.done(); else if(!cur.wait&&!cur.opts) next(); }
 function next(){ const s=cur; cur=null; if(s&&s.after) s.after(); while(queue.length){ const n=queue.shift(); if(n.skip&&n.skip()) continue; say(n); return; } hide(); }
-function hide(){ cur=null; tour=false; clearInterval(timer); talking=false; if(el){ el.hidden=true; ring.hidden=true; } }
+function hide(){ cur=null; tour=false; clearInterval(timer); talking=false; if(el){ el.hidden=true; ring.hidden=true; } if(corner) corner.hidden=false; }
 function stop(){ queue=[]; if(tour) finish(); hide(); }
 // the ring follows whatever he is talking about
-function place(){ if(!cur) return; const top=$q('#hud').getBoundingClientRect().bottom-$q('#app').getBoundingClientRect().top+8; el.style.top=top+'px'; let r=null; const a=typeof cur.at==='function'?cur.at():cur.at; if(a){ const q=$q(a); if(q&&!document.querySelector('.modal')){ const b=q.getBoundingClientRect(); if(b.width) r={x:b.left,y:b.top,w:b.width,h:b.height}; } else if(!q&&env.spot) r=env.spot(a); } ring.hidden=!r; if(r){ const o=$q('#app').getBoundingClientRect(); ring.style.cssText=`left:${r.x-o.left-7}px;top:${r.y-o.top-7}px;width:${r.w+14}px;height:${r.h+14}px`; } el.classList.toggle('mod',!!document.querySelector('.modal,.catalog')); }
+function place(){ if(!cur&&!hint) return; const top=$q('#hud').getBoundingClientRect().bottom-$q('#app').getBoundingClientRect().top+8; el.style.top=top+'px'; let r=null; const w=cur||hint, a=typeof w.at==='function'?w.at():w.at; if(a){ const q=$q(a); if(q&&!document.querySelector('.modal')){ const b=q.getBoundingClientRect(); if(b.width) r={x:b.left,y:b.top,w:b.width,h:b.height}; } else if(!q&&env.spot) r=env.spot(a); } ring.hidden=!r; if(r){ const o=$q('#app').getBoundingClientRect(); ring.style.cssText=`left:${r.x-o.left-7}px;top:${r.y-o.top-7}px;width:${r.w+14}px;height:${r.h+14}px`; } el.classList.toggle('mod',!!document.querySelector('.modal,.catalog')); }
 const has=()=>env.ticket&&env.ticket(), here=()=>env.tab()==='scratch', won=()=>{ const t=has(); return t&&(t.done?t.pend>0:t.found>0); };
 function finish(){ if(S.tut<2){ S.tut=2; } }
 export const pip={
-  init(e){ env=e; }, get busy(){ return !!cur; },
+  init(e){ env=e; if(!el) build(); face=h('canvas',{width:30,height:30}); badge=h('i',{textContent:'!',hidden:true}); corner=h('button.pipc',{ariaLabel:'Ask Pip',onclick:()=>{ if(!cur){ tone(880,.06,'square',.03); tone(1170,.08,'square',.03,.07); env.ask(); } }},face,badge); $q('#hud .chips').prepend(corner); draw(face.getContext('2d'),'idle',0); },
+  // say something with buttons, or circle something for a few seconds after he has gone back to his corner
+  say(s){ queue=[]; tour=false; say(s); }, point(at){ hint={at,till:performance.now()+4200}; const q=$q(at); q&&q.scrollIntoView({block:'center'}); place(); }, get busy(){ return !!cur; },
   // called a few times a second
-  tick(){ if(!cur) return; place(); if(cur.wait&&!talking&&cur.wait()) next(); },
-  tip(id,s){ if(cur||S.tips[id]) return false; S.tips[id]=1; tour=false; say(s); return true; },
+  tick(){ if(badge) badge.hidden=!env.urgent(); if(hint&&!cur){ if(performance.now()>hint.till||document.querySelector('.modal,.catalog')){ hint=null; ring.hidden=true; } else place(); } if(!cur) return; place(); if(cur.wait&&!talking&&cur.wait()) next(); },
+  tip(id,s){ if(cur||hint||S.tips[id]||S.set.tips===false&&id!=='hello') return false; S.tips[id]=1; tour=false; say(s); return true; },
   tour(){ if(!here()) env.go('scratch'); tour=true; queue=[
     { m:'wave', t:"Psst! Over here. I'm Pip. You look about as broke as I am." },
     { m:'happy', t:'People keep dropping change and lottery tickets around here. Let\'s get rich off it.' },
@@ -49,6 +51,7 @@ export const pip={
     { m:'point', t:"One more thing. Tap Upgrades and I'll show you your coin.", at:'#nav [data-t=shop]', skip:()=>env.tab()==='shop', wait:()=>env.tab()==='shop' },
     { m:'happy', t:'Later tickets have way tougher coats, so keep your Edge up. Max out Edge and Size and you can trade for a better coin.', at:'.coinc' },
     { m:'shock', t:'And buy Luck. A lot of it! Every new card has worse odds than the last, and old cards turn into easy money.', at:'.row.u-luck', see:1 },
+    { m:'wave', t:"I'll be up in the corner. Tap me any time you're stuck and ask me stuff." },
     { m:'cheer', end:1, t:()=>S.tut<2?"And that's the whole business. Here, 10 clovers to get you going!":"And that's the whole business. Go get 'em!", after:()=>{ if(S.tut<2){ S.clovers+=10; env.gift&&env.gift(); } finish(); } },
   ]; cur=null; next(); },
 };
