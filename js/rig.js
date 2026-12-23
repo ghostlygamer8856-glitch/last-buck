@@ -3,7 +3,8 @@ import { THREE,V,rnd,lerp,mat,box,cyl,sph,pln,grp,rot,halo,tween,ease,tex,cv,sur
 import { PW,PH } from './ticket-mesh.js';
 import { TONE, BASE_H, BASE_Z, terminal } from './terminal.js';
 import { makeSlip } from './slip.js';
-import { sfx } from './audio.js';
+import { SKINS,skinMat,plain,badge } from './skins.js';
+import { sfx } from './stage.js';
 // The whole machine: a base bolted to its own workbench, with the frame standing up out of it and leaning back a little. It is always on show
 // a worn timber bench top in a steel angle frame, a rubber mat, and feet bolted through it
 function bench(){ const g=grp(), W=4.5, Z0=-1.35, Z1=2.42, D=Z1-Z0, zc=(Z0+Z1)/2, st=surfMat('steel',[3,.2],{roughness:.55,metalness:.55,envMapIntensity:.75},'#4a4742'), bolt=mat('#8f8b82',{metalness:.95,roughness:.38}), rub=mat('#1b1a19',{roughness:.95});
@@ -11,11 +12,11 @@ function bench(){ const g=grp(), W=4.5, Z0=-1.35, Z1=2.42, D=Z1-Z0, zc=(Z0+Z1)/2
   for(const x of[-1,1]) for(const z of[Z0+.25,zc,Z1-.25]) g.add(cyl(.035,.035,.03,bolt,x*(W/2+.03),.045,z,6));
   g.add(box(3.24,.016,1.02,rub,0,.01,BASE_Z-.02,.006)); for(const x of[-1,1]) g.add(box(.3,.05,.62,st,x*1.53,.03,BASE_Z,.012),cyl(.045,.045,.05,bolt,x*1.6,.07,BASE_Z-.18,6),cyl(.045,.045,.05,bolt,x*1.6,.07,BASE_Z+.18,6));
   g.traverse(o=>{ if(o.isMesh){ o.receiveShadow=true; } }); return g; }
-export function makeRig(){ const root=grp(), g=grp(); root.add(g); terminal.mount(root); root.add(bench()); const st=(x,y,c)=>surfMat('steel',[x,y],{roughness:.55,metalness:.55,envMapIntensity:.75},c), beamM=st(.3,3,'#54534f'), bar1=st(2.4,.25,'#4a4d50'), dk=mat('#1d1c1b',{roughness:.6,metalness:.5}).clone(), bolt=mat('#8f8b82',{metalness:.95,roughness:.38}).clone(), haz=surfMat('hazard',[3.2,.16],{roughness:.6,metalness:.25,envMapIntensity:.6}), yel=mat('#d9a01c',{roughness:.5,metalness:.25}).clone();
+export function makeRig(skin='shop'){ const root=grp(), g=grp(); root.add(g); terminal.mount(root,skin); root.add(bench()); const beamM=skinMat(skin,'beam',[.3,3]), bar1=skinMat(skin,'bar',[2.4,.25]), dk=mat('#1d1c1b',{roughness:.6,metalness:.5}).clone(), bolt=plain(skin,'bolt'), haz=skinMat(skin,'strip',[3.2,.16]), yel=plain(skin,'clip');
   const lampM=new THREE.MeshBasicMaterial({color:TONE.cyan,toneMapped:false}), col=new THREE.Color(TONE.cyan), want=new THREE.Color(TONE.cyan); const hex=(x,y,z,q=.035)=>rot(cyl(q,q,.03,bolt,x,y,z,6),1.5708,rnd(1),0);
-  g.add(box(PW+.08,PH+.05,.05,surfMat('tread',[3,4.1],{roughness:.5,metalness:.55,envMapIntensity:.7}),0,0,-.07,.01));
+  g.add(box(PW+.08,PH+.05,.05,skinMat(skin,'plate',[2,2.75]),0,0,-.07,.01));
   for(const x of[-1,1]){ const X=x*(PW/2+.085); g.add(box(.17,PH+2.3,.035,beamM,X-x*.03,-.6,.06,.008),box(.05,PH+2.3,.16,beamM,X+x*.03,-.6,-.02,.006),box(.17,PH+2.3,.03,beamM,X-x*.03,-.6,-.1,.008)); for(let i=0;i<30;i++) g.add(box(.022,.045,.025,dk,X+x*.03,PH/2-.12-i*.115,.088)); for(let i=0;i<6;i++) g.add(hex(X-x*.02,PH/2-.28-i*.62,.085,.022)); }
-  g.add(box(PW+.34,.19,.07,bar1,0,PH/2+.075,.115,.015),box(PW+.34,.27,.06,bar1,0,PH/2+.115,-.11,.015),box(PW-.1,.03,.05,dk,0,PH/2+.185,.09,.006),box(PW*.44,.1,.012,haz,0,PH/2+.075,.152)); for(const x of[-1,1]) g.add(box(.09,.24,.3,bar1,x*(PW/2+.13),PH/2+.1,0,.012)); for(const x of[-1.22,-.68,.68,1.22]) g.add(hex(x*1.04,PH/2+.08,.158));
+  g.add(box(PW+.34,.19,.07,bar1,0,PH/2+.075,.115,.015),box(PW+.34,.27,.06,bar1,0,PH/2+.115,-.11,.015),box(PW-.1,.03,.05,dk,0,PH/2+.185,.09,.006)); const nm=badge(skin,1.12,.15); nm.position.set(0,PH/2+.076,.156); g.add(nm); const top=grp(); if((SKINS[skin]||SKINS.shop).top){ SKINS[skin].top(top); top.position.set(0,PH/2+.3,-.1); g.add(top); } for(const x of[-1,1]) g.add(box(.09,.24,.3,bar1,x*(PW/2+.13),PH/2+.1,0,.012)); for(const x of[-1.22,-.68,.68,1.22]) g.add(hex(x*1.04,PH/2+.08,.158));
   const lamps=[-.92,.92].map(x=>{ const l=grp(cyl(.05,.058,.045,dk,0,0,0,14),sph(.043,lampM,0,.045,0,14)); l.position.set(x*1.45,PH/2+.235,.02); g.add(l); const h=halo(TONE.cyan,.42,0,.05,.05,.6); l.add(h); return h; });
   // sprung toggle clamps
   const jaws=[-.74,.74].map(x=>{ const j=grp(box(.3,.2,.05,yel,0,-.07,.02,.012),box(.3,.05,.06,dk,0,-.165,.012,.01),rot(cyl(.032,.032,.38,bolt,0,.03,.01,12),0,0,1.5708),hex(-.09,-.07,.05,.024),hex(.09,-.07,.05,.024)); for(let i=0;i<5;i++) j.add(rot(new THREE.Mesh(new THREE.TorusGeometry(.042,.009,6,14),bolt),0,1.5708,0).translateZ((i-2)*.022)); j.position.set(x,PH/2+.0,.17); g.add(j); return j; });
@@ -27,4 +28,4 @@ export function makeRig(){ const root=grp(), g=grp(); root.add(g); terminal.moun
   return { g:root, slip, tone(t){ want.set(TONE[t]||TONE.cyan); }, clip(v){ const o=v?0:1; if(o!==openTo){ openTo=o; sfx.clack(); } },
     // crank the carriage down the ticket and back. f gets 0 to 1 as it goes
     async scan(sp,f){ lit(true); let n=0; await tween(.8/sp,k=>{ bar.position.y=lerp(park,-PH/2+.16,k); whe.forEach((c,i)=>c.rotation.y=k*46*(i?1:-1)); hl.material.opacity=.75; if((k*14|0)>n){ n=k*14|0; sfx.scan(n); } f&&f(k); },ease.inOut); lit(false); tween(.34/sp,k=>{ bar.position.y=lerp(-PH/2+.16,park,k); hl.material.opacity=.75*(1-k); },ease.inOut); },
-    step(dt,at,tilt){ slip.step(dt,st0+=dt); g.position.copy(at); g.rotation.set(tilt,0,0); open=lerp(open,openTo,1-Math.exp(-dt*18)); jaws.forEach(j=>j.rotation.x=-open*2.05); col.lerp(want,1-Math.exp(-dt*9)); lampM.color.copy(col); lamps.forEach(l=>l.material.color.copy(col)); } }; }
+    step(dt,at,tilt){ slip.step(dt,st0+=dt); if(top.userData.spin) top.userData.spin.children[0].rotation.y+=dt*.5; g.position.copy(at); g.rotation.set(tilt,0,0); open=lerp(open,openTo,1-Math.exp(-dt*18)); jaws.forEach(j=>j.rotation.x=-open*2.05); col.lerp(want,1-Math.exp(-dt*9)); lampM.color.copy(col); lamps.forEach(l=>l.material.color.copy(col)); } }; }

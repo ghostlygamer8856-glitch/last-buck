@@ -1,19 +1,27 @@
 // Everything you hear is synthesised here, no audio files.
 import { S } from './state.js';
 let ac, master, mus, scr, scrGain, noiseBuf, started=false, next=0, step=0, mood=0;
-export function initAudio(){
-  if(started){ if(ac.state==='suspended') ac.resume(); return; }
-  try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-  started=true; master=ac.createDynamicsCompressor(); master.connect(ac.destination);
-  mus=ac.createGain(); mus.gain.value=.16; mus.connect(master);
+function build(){
+  try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ ac=null; return; }
+  master=ac.createDynamicsCompressor(); master.connect(ac.destination); next=0;
+  mus=ac.createGain(); mus.gain.value=S.set.music?.16:0; mus.connect(master);
   noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   const s=ac.createBufferSource(); s.buffer=noiseBuf; s.loop=true; scr=ac.createBiquadFilter(); scr.type='bandpass'; scr.frequency.value=3200; scr.Q.value=.8;
   scrGain=ac.createGain(); scrGain.gain.value=0; s.connect(scr); scr.connect(scrGain); scrGain.connect(master); s.start();
-  document.addEventListener('visibilitychange',()=>{ document.hidden?ac.suspend():ac.resume(); });
 }
-export function scratchSnd(speed){ if(!ac) return; const v=S.set.sfx?Math.min(.28,speed*.05):0; scrGain.gain.setTargetAtTime(v,ac.currentTime,.02); scr.frequency.setTargetAtTime(2300+Math.min(2600,speed*420),ac.currentTime,.03); }
-export function tone(f,d=.15,type='triangle',v=.15,when=0,slide=0,out){ if(!ac||(!S.set.sfx&&!out)) return; const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d); g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.03); }
-export function hiss(d=.1,f=2000,v=.12,when=0,type='bandpass',out){ if(!ac||(!S.set.sfx&&!out)) return; const t=ac.currentTime+when,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=noiseBuf;b.type=type;b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b);b.connect(g);g.connect(out||master);s.start(t,Math.random());s.stop(t+d+.02); }
+// Phones cut the sound off when you leave the tab, take a call or lock the screen, and often only give it back on a touch.
+// So: ask for it back when you return, ask again on the next touch, and if it is still stuck, throw it away and start fresh.
+let stuck=0, seen=-1; const wake=()=>{ if(!ac||document.hidden||ac.state==='running') return; const p=ac.resume(); if(p&&p.catch) p.catch(()=>{}); };
+function touch(){ if(!started||document.hidden) return; if(!ac||ac.state==='closed'||stuck>1){ const old=ac; stuck=0; seen=-1; build(); if(old&&old.state!=='closed') try{ old.close(); }catch(e){} } wake(); }
+export function initAudio(){ if(started) return touch(); started=true; build(); wake();
+  document.addEventListener('visibilitychange',()=>{ if(!ac) return; next=0; if(document.hidden){ scrGain.gain.value=0; const p=ac.suspend(); if(p&&p.catch) p.catch(()=>{}); } else { wake(); setTimeout(wake,250); setTimeout(wake,900); } });
+  for(const e of ['pageshow','focus']) addEventListener(e,wake); for(const e of ['pointerdown','touchend','click']) addEventListener(e,touch,{capture:true,passive:true});
+}
+// called a few times a second: notices sound that says it is playing but is not moving, or that never came back
+export function audioCheck(dt){ if(!started||!ac||document.hidden) return; const t=ac.currentTime; if(t===seen) stuck+=dt; else stuck=0; seen=t; if(stuck>.4) wake(); }
+export function scratchSnd(speed){ if(!ac||ac.state!=='running') return; const v=S.set.sfx?Math.min(.28,speed*.05):0; scrGain.gain.setTargetAtTime(v,ac.currentTime,.02); scr.frequency.setTargetAtTime(2300+Math.min(2600,speed*420),ac.currentTime,.03); }
+export function tone(f,d=.15,type='triangle',v=.15,when=0,slide=0,out){ if(!ac||ac.state!=='running'||(!S.set.sfx&&!out)) return; const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.setValueAtTime(f,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d); g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out||master);o.start(t);o.stop(t+d+.03); }
+export function hiss(d=.1,f=2000,v=.12,when=0,type='bandpass',out){ if(!ac||ac.state!=='running'||(!S.set.sfx&&!out)) return; const t=ac.currentTime+when,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=noiseBuf;b.type=type;b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b);b.connect(g);g.connect(out||master);s.start(t,Math.random());s.stop(t+d+.02); }
 const penta=[0,2,4,7,9]; const nt=(b,i)=>b*2**((penta[((i%5)+5)%5]+12*Math.floor(i/5))/12);
 export const sfx={
   tap(){tone(520,.06,'square',.04)}, back(){tone(330,.07,'square',.04)}, no(){tone(170,.16,'square',.07,0,.7)},
@@ -32,8 +40,8 @@ const hz=m=>440*2**((m-69)/12);
 export function setMood(m){ mood=m; }
 export function musicTick(){
   if(!ac||ac.state!=='running') return; mus.gain.setTargetAtTime(S.set.music?.16:0,ac.currentTime,.3); if(!S.set.music){ next=0; return; }
-  const sp=mood?.21:.27; if(next<ac.currentTime) next=ac.currentTime+.05;
-  while(next<ac.currentTime+.35){
+  const sp=mood?.21:.27; if(next<ac.currentTime) next=ac.currentTime+.05; // after a gap, carry on from now instead of rushing through what was missed
+  while(next<ac.currentTime+.6){
     const w=next-ac.currentTime,bar=(step>>3)%4,b=step%8,ch=prog[mood][bar];
     if(b===0){ ch.forEach((n,i)=>tone(hz(n),sp*8.4,'sine',.16,w+i*.012,0,mus)); tone(hz(ch[0]-24),sp*3.6,'triangle',.42,w,0,mus); }
     if(b===5) tone(hz(ch[0]-24),sp*2,'triangle',.3,w,0,mus);

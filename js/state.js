@@ -137,8 +137,8 @@ export const MILES = [10,25,50,100,150,200,250,300,400,500];
 
 export const UPG = [
   { id:'street', name:'Street Smarts',   desc:l=>`Pickups worth ${fx(1.7**l)}. Next ${fx(1.7**(l+1))}`, base:2, g:2.6, max:40, icon:'can' },
-  { id:'payout', name:'Fine Print',      desc:l=>`Ticket prizes ${fx(1.1**l)}. Next ${fx(1.1**(l+1))}`, base:8, g:2.7, max:200, icon:'cash' },
-  { id:'luck',   name:'Luck',            desc:l=>`Win chance ${(winP(l)*100).toFixed(1)}%. Next ${(winP(l+1)*100).toFixed(1)}%, and slightly bigger prizes`, base:25, g:3.4, max:40, icon:'clover' },
+  { id:'payout', name:'Fine Print',      desc:l=>`All ticket prizes ${payMult(l).toFixed(2)}×. Next ${payMult(l+1).toFixed(2)}×`, base:8, g:2.7, max:200, icon:'cash' },
+  { id:'luck',   name:'Luck',            desc:l=>`Win chance: ${EDGE(l)}. Next: ${EDGE(l+1)}`, base:25, g:3.4, max:40, icon:'clover' },
   { id:'size',   name:'Bigger Coin',     desc:l=>`Coin width ${100+l*10}%. Next ${110+l*10}%`, base:8, g:2.3, max:12, icon:'penny' },
   { id:'sharp',  name:'Sharper Edge',    desc:l=>`Scratch power ${fx(power(l))}. Next ${fx(power(l+1))}. Thick coats need it`, base:25, g:2.7, max:20, icon:'star' },
   { id:'golden', name:'Golden Touch',    desc:l=>`${pct(goldP(l))} of tickets are golden and pay 10×`, base:400, g:3.2, max:16, icon:'nugget' },
@@ -177,6 +177,7 @@ export const PERKS = [
 ];
 
 export const COSMETICS = {
+  rig:{ label:'Chomper', items:[['shop','Shop Floor',0],['barn','Barn Find',15],['diner','Cherry Cola',25],['taxi','Yellow Cab',40],['felt','High Roller',55],['tux','Black Tie',70],['cash','Cold Cash',90],['jade','Jade Dragon',120],['gold','Solid Gold',180],['space','Milky Way',250]] },
   coin:{ label:'Coin', items:[['penny','Penny',0],['nickel','Nickel',0],['quarter','Quarter',5],['chip','Poker chip',12],['pick','Guitar pick',15],['doubloon','Doubloon',25],['card','Credit card',30],['pizza','Pizza slice',35],['vinyl','Vinyl',40],['saw','Saw blade',50],['diamond','Diamond',90]] },
   flakes:{ label:'Scratch dust', items:[['foil','Foil shavings',0],['confetti','Confetti',8],['ember','Embers',18],['cash','Tiny cash',24],['hearts','Pink fluff',18],['toxic','Toxic',26],['gold','Gold leaf',45]] },
   foil:{ label:'Foil', items:[['stock','Ticket stock',0],['rose','Rose gold',12],['holo','Holographic',30],['carbon','Carbon',22],['galaxy','Galaxy',40],['camo','Camo',16]] },
@@ -197,7 +198,7 @@ const D = () => ({
   v:1, money:0, run:0, life:0, peak:0, clovers:5, karma:0, karmaAll:0, resets:0,
   tk:LV.map((_,i)=>i?0:1), tn:{}, xp:{}, sel:'penny',
   crew:Array(10).fill(0), upg:{}, home:0, homeMax:0, viewHome:-1, casino:false, games:{wheel:true}, perks:{},
-  own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green'},
+  own:{}, eq:{coin:'penny',flakes:'foil',foil:'stock',back:'red',felt:'green',rig:'shop'},
   av:{skin:'#e8b48c',hair:'bowl',hairColor:'#6b3f1d',hat:'beanie',glasses:'none',outfit:'rags',chain:'none'},
   ach:{}, got:{}, won:{}, jk:{}, dry:0, prog:3, cold:0, hi:{}, bin:0, pend:0, wheelAt:0, daily:0, dayN:0, vip:0, last:Date.now(), auto:false, robo:true, bet:.1,
   set:{sfx:true,music:true,shake:true,hq:true,buzz:true}, tut:0,
@@ -220,7 +221,11 @@ export function wipe(){ S=D(); try{ localStorage.removeItem(KEY);}catch(e){} }
 export const U = id => S.upg[id]||0;
 export const P = id => S.perks[id]||0;
 const LUCKY=.006; // how much each luck level leans the prizes toward the big ones
-export function winP(l){ return .28+.0055*Math.min(l,40); }
+// Your chance to win depends on your luck against how far along the ticket is. Each catalog asks for a bit more luck than the last.
+// With just enough you win about 28% of the time, short of that it is worse, and every level past it closes in on 95%, so old catalogs become close to a sure thing
+export const luckFor = lv => 1.65*lv;
+export function winP(l,d){ const lv=d?d.lv:0, odds=d?d.odds||(d.risky?.34:1):1, x=l-luckFor(lv), base=.28*odds; if(x<0) return base*Math.exp(x/18); const top=d&&d.risky?.8:.95; return top-(top-base)*Math.exp(-x/(11/Math.sqrt(odds))); }
+export const EDGE = l => { const top=topLv(), n=TICKETS.find(t=>t.lv===top&&!t.risky), o=TICKETS[0]; return top?`${LV[top].name} ${(winP(l,n)*100).toFixed(0)}%, ${LV[0].name} ${(winP(l,o)*100).toFixed(0)}%`:`${LV[0].name} ${(winP(l,o)*100).toFixed(0)}%`; };
 export function goldP(l){ return .01+.01*l; }
 export function sharpAt(l){ return Math.max(.9,.95-.003*l); }
 export function power(l){ return 1.24**l; }
@@ -232,24 +237,29 @@ export const vipMult = () => 1+.05*vipLevel();
 export const karmaMult = () => 1+.06*S.karmaAll;
 export const fren = { until:0, mult:1 };
 export const frenzyOn = () => performance.now()<fren.until;
-export const globalMult = () => HOMES[S.homeMax].mult*achMult()*vipMult()*karmaMult()*(frenzyOn()?fren.mult:1);
+export const globalMult = calm => HOMES[S.homeMax].mult*achMult()*vipMult()*karmaMult()*(!calm&&frenzyOn()?fren.mult:1);
 export const mileMult = n => { let m=1; for(const x of MILES) if(n>=x) m*=2; return m; };
 export const crewInc = i => CREW[i].inc*S.crew[i]*mileMult(S.crew[i])*1.25**U('crew')*globalMult();
 export const income = () => { let t=0; for(let i=0;i<CREW.length;i++) t+=crewInc(i); return t; };
 export const crewCost = (i,n=1) => CREW[i].cost*1.15**S.crew[i]*((1.15**n-1)/.15);
 export const crewMax = i => Math.max(0,Math.floor(Math.log(S.money*.15/(CREW[i].cost*1.15**S.crew[i])+1)/Math.log(1.15)));
 // each ticket gets better the more of it you scratch
-// Every ticket levels up on its own. Redeeming it earns XP, bigger wins earn more, and each level adds a fifth to every prize on it
+// Every ticket levels up on its own. Redeeming it earns XP and bigger wins earn more
 export const TLMAX=9;
 export const xpNeed = l => Math.round(60*1.5**l/5)*5;                 // XP to get from level l to the next
 export const xpFor = l => { let x=0; for(let i=0;i<l;i++) x+=xpNeed(i); return x; };
 export const tkLv = id => { let x=S.xp[id]||0, l=0; while(l<TLMAX&&x>=xpNeed(l)) x-=xpNeed(l++); return l; };
 export const tkXp = id => { const l=tkLv(id); return [Math.round((S.xp[id]||0)-xpFor(l)), xpNeed(l)]; }; // how far into this level
 export const xpGain = m => 10+Math.round(Math.min(50,2*Math.max(0,m)));
-export const tkMult = l => 1+.2*l;
+const LVB=[0,.08,.15,.21,.27,.32,.37,.42,.46,.5];                       // each level helps a little less than the last, and a maxed ticket pays half again as much
+export const tkMult = l => 1+LVB[Math.min(l,TLMAX)];
 export const collected = () => TICKETS.filter(t=>S.got[t.id]).length;
 export const setMult = () => 1+.02*collected();
-export const ticketMult = id => tkMult(tkLv(id))*1.1**U('payout')*setMult()*globalMult()**.4*(frenzyOn()?Math.sqrt(fren.mult):1);
+// Everything that raises ticket prizes for good is multiplied together, then squeezed: the first bonuses count in full, later ones less and less.
+// Without this a late ticket paid back dozens of times its price on average, and losing stopped mattering
+export const squeeze = m => m<=1.4?m:1.4+.6*Math.log(m/1.4);
+export const payMult = (l=U('payout')) => squeeze(1.1**l*setMult()*globalMult(true)**.4);
+export const ticketMult = id => tkMult(tkLv(id))*payMult()*(frenzyOn()?Math.sqrt(fren.mult):1);
 export const comboMult = () => 1+.04*U('combo')*Math.min(S.st.streak,25);
 export const upgCost = id => { const u=UPG.find(x=>x.id===id); return u.base*u.g**U(id); };
 export const pickupVal = () => 1.7**U('street')+income()*.1;
@@ -258,15 +268,17 @@ export const karmaGain = () => Math.floor((S.run/1e8)**.3);
 export const casinoEdge = () => 1+.01*U('edge');
 export const flipP = () => .5+.02*P('nerve');
 
-export function rollTier(luck,odds=1){
-  if(Math.random()>winP(luck)*odds) return 0;
+export function rollTier(luck,d){
+  if(Math.random()>winP(luck,d)) return 0;
   let tot=0; const w=TIERS.map(([m,p],i)=>{ const x=p*(1+LUCKY*luck)**i; tot+=x; return x; });
   let r=Math.random()*tot;
   for(let i=0;i<w.length;i++){ r-=w[i]; if(r<=0) return TIERS[i][0]; }
   return 1;
 }
-export function tierOdds(luck,odds=1){ let tot=0; const w=TIERS.map(([m,p],i)=>{ const x=p*(1+LUCKY*luck)**i; tot+=x; return x; }); return TIERS.map(([m],i)=>[m,winP(luck)*odds*w[i]/tot]); }
-export function evTicket(luck){ let tot=0,e=0; TIERS.forEach(([m,p],i)=>{const x=p*(1+LUCKY*luck)**i;tot+=x;e+=x*m;}); return winP(luck)*e/tot; }
+export function tierOdds(luck,d){ let tot=0; const w=TIERS.map(([m,p],i)=>{ const x=p*(1+LUCKY*luck)**i; tot+=x; return x; }); return TIERS.map(([m],i)=>[m,winP(luck,d)*w[i]/tot]); }
+// push-your-luck tickets keep steady prizes. Luck helps them another way: it quietly moves traps out from under your coin
+export const LIVE_EV = .28*TIERS.reduce((a,[m,p])=>a+m*p,0)/TIERS.reduce((a,[,p])=>a+p,0);
+export const saveP = (luck,d) => { const x=luck-luckFor(d.lv); return x<=0?0:.9*(1-Math.exp(-x/11)); };
 
 export const listeners=[];
 export const emit=(e,d)=>listeners.forEach(f=>f(e,d));

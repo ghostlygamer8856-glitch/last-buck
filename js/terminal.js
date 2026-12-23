@@ -3,19 +3,20 @@
 // Parts are measured on a 370 by 92 drawing and scaled down to world units.
 import { THREE,V,surfMat,rnd,lerp,clamp,renderer,mat,chrome,glow,box,cyl,sph,pln,grp,rot,halo,tween,ease,toScreen,cv,tex } from './gfx.js';
 import * as G from './state.js';
-import { sfx,buzz } from './audio.js';
-import { floatText,toast } from './dom.js';
+import { sfx,buzz,floatText } from './stage.js';
+import { toast } from './dom.js';
+import { skinMat,plain } from './skins.js';
 import { PW,PH } from './ticket-mesh.js';
 const S=()=>G.S, BIN=30, FN='Bungee, Impact, sans-serif', FB='"Barlow Semi Condensed", sans-serif';
 export const TONE={ cyan:'#ffb02e', green:'#5fe06a', red:'#ff4a34', gold:'#ffd21f', off:'#6d675c' };
 const BW=2.95, K=BW/370, FRONT=.3; export const BASE_H=92*K+.03, BASE_Z=.34; const cOut=new THREE.Plane(new THREE.Vector3(0,0,1),-(BASE_Z+FRONT));
-let g, P={}, spot={x:195,y:600,w:370,h:92}, el=null, on_=[0,0,0,0], run=0, hot=0, hotTo=0, shake=0, press={main:0,shred:0}, live=0, tone='cyan', col=new THREE.Color(TONE.cyan), want=new THREE.Color(), last={}, flash=0;
+let skin='shop', g, P={}, spot={x:195,y:600,w:370,h:92}, el=null, on_=[0,0,0,0], run=0, hot=0, hotTo=0, shake=0, press={main:0,shred:0}, live=0, tone='cyan', col=new THREE.Color(TONE.cyan), want=new THREE.Color(), last={}, flash=0;
 const F={ scr:[.03,.4], key:[.425,.8], btn:[.825,.975] }; // left and right edge of each part, as a share of the width. The invisible buttons in style.css match these
 function plate(w,h,res=4){ const c=cv(Math.round(w*res),Math.round(h*res)), t=tex(c), m=pln(w,h,new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false})); m.userData={c,t,w,h,res}; return m; }
 function paint(m,f){ const {c,t,w,h,res}=m.userData, x=c.getContext('2d'); x.setTransform(res,0,0,res,0,0); x.clearRect(0,0,w,h); f(x,w,h); t.needsUpdate=true; }
 const fit=(x,t,f,s,w)=>{ x.font=`${s}px ${f}`; while(x.measureText(t).width>w&&s>8){ s-=.5; x.font=`${s}px ${f}`; } return s; };
 function build(){ renderer.localClippingEnabled=true;
-  const w=370, h=92; g=grp(); g.scale.setScalar(K); P.lamp=new THREE.PointLight('#ffb02e',.6,3,1.6); P.lamp.position.set(0,h,90); g.add(P.lamp); const st=(x,y,c)=>surfMat('steel',[x,y],{roughness:.52,metalness:.6,envMapIntensity:.8},c), body=st(2.4,.7,'#4a4d50'), dk=st(1,1,'#2a2b2e'), cast=st(.4,1,'#5d5a52'), haz=surfMat('hazard',[w/64,.18],{roughness:.6,metalness:.25,envMapIntensity:.6}), bolt=mat('#8f8b82',{metalness:.95,roughness:.38}); const at=(a,b)=>[-w/2+(a+b)/2*w,(b-a)*w];
+  const w=370, h=92; g=grp(); g.scale.setScalar(K); P.lamp=new THREE.PointLight('#ffb02e',.6,3,1.6); P.lamp.position.set(0,h,90); g.add(P.lamp); const body=skinMat(skin,'body',[2.4,.7]), dk=skinMat(skin,'dark'), cast=skinMat(skin,'cast',[.4,1]), haz=skinMat(skin,'strip',[w/64,.18]), bolt=plain(skin,'bolt'); const at=(a,b)=>[-w/2+(a+b)/2*w,(b-a)*w];
   const hex=(x,y,z,q=4)=>g.add(rot(cyl(q*1.5,q*1.5,1.4,mat('#55524b',{metalness:.9,roughness:.5}),x,y,z,18),1.5708),rot(cyl(q,q,3.4,bolt,x,y,z+1.6,6),1.5708,rnd(1),0));
   // a heavy folded steel housing with a striped guard along the slot
   g.add(box(w,h+8,30,body,0,4,-27,3),box(w,h,26,body,0,-2,22,3),box(w-8,h-10,16,mat('#0b0a09'),0,-6,0)); for(const x of[-w/2+6,w/2-6]) g.add(box(15,h+6,74,cast,x,0,-2,3)); g.add(box(w-26,9,3,haz,0,h/2-6,36,.6),box(w-26,3,8,dk,0,h/2+.5,31,1),box(w-26,3,30,haz,0,h/2+8,-26,.5)); for(const x of[-w/2+6,w/2-6]) for(const y of[h/2-10,-h/2+10]) hex(x,y,36);
@@ -24,13 +25,13 @@ function build(){ renderer.localClippingEnabled=true;
   P.neon=[-w/2+22,w/2-22].map(x=>{ const m=new THREE.MeshBasicMaterial({toneMapped:false}); const o=sph(4.6,m,x,h/2+13,-14,14); g.add(o,cyl(6.2,7,5,cast,x,h/2+8,-14,14)); for(let i=0;i<3;i++){ const c=rot(new THREE.Mesh(new THREE.TorusGeometry(6.2,.7,6,16,Math.PI),bolt),0,i*1.05,0); c.position.set(x,h/2+11,-14); g.add(c); } return o; }); P.glow=halo('#ffb02e',1,0,h/2+13,-8,.5); P.glow.scale.set(44,44,1); P.glow.position.x=-w/2+22; const g2=P.glow.clone(); g2.material=P.glow.material; g2.position.x=w/2-22; g.add(P.glow,g2);
   const ih=h-27; let [x,sw]=at(...F.scr); g.add(box(sw+9,ih+9,9,cast,x,-3,33,2.5),box(sw+1,ih+1,2,mat('#0c0905',{roughness:.2,metalness:.1}),x,-3,37.8,1.5)); for(const a of[-1,1]) for(const b of[-1,1]) g.add(rot(cyl(1.5,1.5,1.6,bolt,x+a*(sw/2+2),-3+b*(ih/2+2),38,8),1.5708)); P.scr=plate(sw-4,ih-3); P.scr.position.set(x,-3,39.4); g.add(P.scr);
   [x,sw]=at(...F.key); g.add(box(sw+11,ih+11,7,haz,x,-3,32,2.5),box(sw+5,ih+5,8,dk,x,-3,33.2,3)); P.key=grp(); P.key.position.set(x,-3,38); P.kbox=box(sw,ih,15,new THREE.MeshPhysicalMaterial({color:'#2a2825',roughness:.45,metalness:.1,clearcoat:.4,clearcoatRoughness:.4,emissive:'#000'}),0,0,0,4); P.kf=plate(sw-8,ih-6); P.kf.position.z=8.2; P.key.add(P.kbox,P.kf); g.add(P.key);
-  [x,sw]=at(...F.btn); const R=Math.min(sw/2-3,ih/2-7); P.R=R; g.add(rot(cyl(R+7,R+8,5,mat('#d9a01c',{roughness:.55,metalness:.2}),x,3,33.5,32),1.5708),rot(cyl(R+3,R+4,7,bolt,x,3,36,32),1.5708)); P.btn=rot(cyl(R,R*1.05,15,new THREE.MeshPhysicalMaterial({color:'#c4201c',roughness:.42,clearcoat:.5,clearcoatRoughness:.35,emissive:'#ff1a10',emissiveIntensity:.2,envMapIntensity:.7}),x,3,41),1.5708); g.add(P.btn); P.bt=plate(sw+14,12); P.bt.position.set(x,-ih/2-1,38.5); g.add(P.bt); P.bf=plate(R*1.6,R*1.6); P.bf.position.set(x,3,49.2); g.add(P.bf);
+  [x,sw]=at(...F.btn); const R=Math.min(sw/2-3,ih/2-7); P.R=R; g.add(rot(cyl(R+7,R+8,5,plain(skin,'clip'),x,3,33.5,32),1.5708),rot(cyl(R+3,R+4,7,bolt,x,3,36,32),1.5708)); P.btn=rot(cyl(R,R*1.05,15,new THREE.MeshPhysicalMaterial({color:'#c4201c',roughness:.42,clearcoat:.5,clearcoatRoughness:.35,emissive:'#ff1a10',emissiveIntensity:.2,envMapIntensity:.7}),x,3,41),1.5708); g.add(P.btn); P.bt=plate(sw+14,12); P.bt.position.set(x,-ih/2-1,38.5); g.add(P.bt); P.bf=plate(R*1.6,R*1.6); P.bf.position.set(x,3,49.2); g.add(P.bf);
   g.add(box(w-70,11,5,mat('#080706'),0,-h/2+4,34),box(w-150,3,12,haz,-38,-h/2+11,38,.5)); // the chute the strips come out of
   P.pips=[]; const n=15; for(let i=0;i<n;i++){ const s=box(5,2.6,2,mat('#24211c'),at(...F.scr)[0]-(n-1)*3.6+i*7.2,h/2-12.5,36.4); g.add(s); P.pips.push(s); }
   g.traverse(o=>{ if(o.isMesh) o.castShadow=o.receiveShadow=!o.material.isMeshBasicMaterial; }); const l=last; last={}; if(l.scr) terminal.show(l); level(); }
 const level=()=>P.pips&&P.pips.forEach((p,i)=>p.material=i<(S().bin||0)/2?glow('#ffb02e',1.2):mat('#24211c'));
 const mid=new THREE.Vector3(), cor=(w,x,y)=>toScreen(w,mid.set(x*370,y*92,36).applyMatrix4(g.matrixWorld).clone());
-export const terminal={ get ready(){ return !!g; }, spot:()=>spot, mount(parent){ if(!g) build(); parent.add(g); }, follow(e){ el=e; on_=[0,0,0,0]; },
+export const terminal={ get ready(){ return !!g; }, spot:()=>spot, mount(parent,id='shop'){ if(!g||id!==skin){ if(g) g.removeFromParent(); skin=id; build(); } parent.add(g); }, follow(e){ el=e; on_=[0,0,0,0]; },
   near:(x,y)=>y>spot.y-spot.h/2-70, heat(v){ hotTo=v; },
   // what the machine says. scr: [small line, text, tone]  key: [caption, value, tone, lit]  btn: [symbol, label, tone, lit]
   show(o){ if(!g){ last=o; return; } const k=JSON; if(k.stringify(o.scr)!==k.stringify(last.scr)) paint(P.scr,(x,w,h)=>{ const [a,b,t]=o.scr, c=TONE[t]||t; x.fillStyle='#0e0a04'; x.fillRect(0,0,w,h); const q=x.createLinearGradient(0,0,0,h); q.addColorStop(0,c+'22'); q.addColorStop(1,c+'10'); x.fillStyle=q; x.fillRect(0,0,w,h); x.fillStyle=c; x.shadowColor=c; x.shadowBlur=3; x.textBaseline='middle'; x.textAlign='left'; fit(x,a,FN,h*.2,w-14); x.fillText(a,7,h*.2); x.shadowBlur=0; x.fillStyle=t==='red'?'#ffb9ab':t==='green'?'#cdf5c8':'#ffd89a'; let s=h*.245; const wrap=()=>{ x.font=`700 ${s}px ${FB}`; const L=['']; for(const z of String(b).split(' ')){ const y=(L.at(-1)+' '+z).trim(); if(x.measureText(y).width>w-13&&L.at(-1)) L.push(z); else L[L.length-1]=y; } return L; }; let L=wrap(); while(L.length*s*1.08>h*.62&&s>9){ s-=.5; L=wrap(); } L.forEach((z,i)=>x.fillText(z,7,h*.42+s*.45+i*s*1.08)); x.fillStyle='rgba(0,0,0,.22)'; for(let y=0;y<h;y+=2) x.fillRect(0,y,w,.7); for(let q=0;q<w;q+=2) x.fillRect(q,0,.6,h); });

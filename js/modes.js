@@ -2,6 +2,7 @@
 // t = { d: ticket, unit: dollars per 1x, m: prize multiple (0 loses), ev: fair value of one ticket }
 import { rnd, pick } from './gfx.js';
 import { icon } from './icons.js';
+import { drawCell } from './ticket-art.js';
 import { $s } from './state.js';
 export const grid=(cols,rows,x,y,w,h,gap=14)=>{ const o=[],cw=(w-gap*(cols-1))/cols,ch=(h-gap*(rows-1))/rows; for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)o.push({x:x+c*(cw+gap),y:y+r*(ch+gap),w:cw,h:ch,r,c}); return o; };
 export const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -62,13 +63,21 @@ export const MODES={
   debt:{ how:'Green boxes add, red boxes subtract. After three boxes you can sell for the total, good or bad. If it ends up ugly, shred it.', live:1, risky:1, cells:()=>grid(3,3,54,300,596,540), build(t){ t.n=0; t.sum=0; const f=t.ev/DEBT_EV; shuffle([.5,.8,1,1.6,4,-1,-1.5,-2.5,-4.5]).forEach((v,i)=>{ const c=t.cells[i]; c.v2=v*f; c.neg=v<0; c.good=v>0; c.ic=v<0?'skull':'cash'; c.txt=(v<0?'−':'+')+$s(Math.abs(v)*f*t.unit); }); }, step(t,k){ t.n++; t.sum+=k.v2; return t.n===9?'full':0; }, value:t=>t.sum, min:3, next:t=>t.n<3?(3-t.n)+' more before you can sell':'Add it up before you sell', bot:t=>t.n>=3&&t.sum>=1.8*t.ev/DEBT_EV },
 };
 
+// luck on push-your-luck tickets: the first time your coin touches a trap, there is a chance it was never there
+const redraw=(t,...c)=>{ const x=t.fc&&t.fc.getContext('2d'); if(x) c.forEach(k=>drawCell(x,k,0)); };
+const trade=(t,k,q,...f)=>{ for(const p of f) [k[p],q[p]]=[q[p],k[p]]; redraw(t,k,q); return true; };
+MODES.bomb.save=(t,k,p)=>{ if(!k.bad||Math.random()>p) return false; const q=pick(t.cells.filter(c=>!c.open&&!c.bad&&!c.hit)); return q?trade(t,k,q,'bad','ic'):false; };
+MODES.climb.save=(t,k,p)=>{ if(!k.bad||Math.random()>p) return false; const q=pick(t.cells.filter(c=>c.r===k.r&&!c.bad&&!c.hit)); return q?trade(t,k,q,'bad','ic','txt'):false; };
+MODES.pick.save=(t,k,p)=>{ if(t.sum>0||t.n<2||k.good||Math.random()>p) return false; const q=t.cells.find(c=>!c.open&&c.good&&!c.hit); return q?trade(t,k,q,'v2','ic','txt','good'):false; };
+MODES.hit21.save=(t,k,p)=>{ const have=t.cells.filter(c=>c.open), now=tot21(have); if(tot21([...have,k])<=21||Math.random()>p) return false; const n=1+(Math.random()*Math.max(1,20-now)|0); k.card={r:n===1?'A':''+n,s:pick(SU)}; k.pts=n===1?11:n; redraw(t,k); return true; };
+
 /* what a ticket pays, best prize first: { l: what you did, m: multiple of the unit, p: chance if it is a fixed one, ic: symbol, n: how many of it, t: short text when there is no symbol } */
 const WIN={1:'Tiny win',2:'Small win',3:'Fair win',5:'Good win',10:'Big win',50:'Huge win',500:'Top prize'}, HAND={}, HS={1:'PAIR',2:'2 PR',3:'3 K',5:'STR',10:'FLSH',50:'4 K',500:'S FL'}; HN.forEach(([n,m])=>HAND[m]=n);
 const Nm=x=>x[0].toUpperCase()+x.slice(1), symOf=v=>ICN[POOL.indexOf(v)], TXT={sevens:'7',key:'#',tictac:'XXX',dice:'7/11',bingo:'LINE',beat:'WIN',word:'WORD',code:'CODE',sum:'WIN'};
-export function payTable(d,ev,odds){ const m=d.mode, out=[], own=d.icon==='bomb'?'cherry':d.icon;
-  if(m==='bomb'||m==='climb'){ const t={d,unit:1,ev,win:[],cells:MODES[m].cells()}; MODES[m].build(t); let p=1; t.steps.forEach((v,i)=>{ p*=m==='bomb'?(9-i)/(12-i):2/3; if(i+1>=MODES[m].min) out.push({l:m==='bomb'?'safe boxes':'rows up',m:v,p,ic:m==='bomb'?own:d.icon,n:i+1}); }); }
+export function payTable(d,ev,odds,safe=0){ const m=d.mode, out=[], own=d.icon==='bomb'?'cherry':d.icon;
+  if(m==='bomb'||m==='climb'){ const t={d,unit:1,ev,win:[],cells:MODES[m].cells()}; MODES[m].build(t); let p=1; t.steps.forEach((v,i)=>{ p*=1-(m==='bomb'?3/(12-i):1/3)*(1-safe); if(i+1>=MODES[m].min) out.push({l:m==='bomb'?'safe boxes':'rows up',m:v,p,ic:m==='bomb'?own:d.icon,n:i+1}); }); }
   else if(m==='hit21') for(const k of [18,19,20,21]) out.push({l:k===21?'Exactly 21':'Stop on '+k,m:P21[k]*ev*s21,t:''+k});
-  else if(m==='pick') out.push({l:'Find the cash',m:5.1*ev/1.7,p:1/3,ic:'cash'},{l:'Rare bonus box',m:18*ev/1.7,p:.04/3,ic:'cash'});
+  else if(m==='pick') out.push({l:'Find the cash',m:5.1*ev/1.7,p:1/3+2/3*safe,ic:'cash'},{l:'Rare bonus box',m:18*ev/1.7,p:.04/3,ic:'cash'});
   else if(m==='debt') for(const v of [-4.5,-2.5,-1.5,-1,.5,.8,1,1.6,4]) out.push({l:v<0?'You lose':'You gain',m:v*ev/DEBT_EV,ic:v<0?'skull':'cash'});
   else if(m==='curse'){ const lose=1-odds.reduce((a,[,p])=>a+p,0); for(const v of [20,10,5,3,2,1]) out.push({l:'Skull',m:-v,p:lose/12,ic:'skull',n:3}); odds.forEach(([v,p])=>out.push({l:Nm(symOf(v)),m:v,p,ic:symOf(v),n:3})); }
   else if(m==='mult') for(const v of [1,2,3,5,10,50,100,500]) out.push({l:Nm(symOf(v)),m:v,ic:symOf(v),n:3});

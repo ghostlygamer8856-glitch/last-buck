@@ -245,3 +245,7 @@ h2,h3,p{margin:0}
 .sy{display:flex;align-items:center;gap:3px}.sy .ic{margin-right:-5px}.sy .ic:last-of-type{margin-right:0}.sy em{font:400 16px var(--d);font-style:normal;color:var(--ink);margin-right:3px}.sy>span{margin-left:6px;text-align:left!important;color:var(--ink)!important}.ptab .jk{background:#ffe88a;margin:0 -12px;padding:0 12px}.ptab.noodd>div{grid-template-columns:minmax(0,1fr) auto}.ptab.noodd span:last-child{text-align:left}.pays2 .sm{font-size:14.5px;line-height:1.3}
 .plt .r{margin-left:auto;font-weight:700;color:var(--ink);white-space:nowrap}.xpb{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.xpb i{display:block;height:100%;background:var(--grn);transform-origin:left}
 .float.xp{color:#8dffb8;font-size:17px}
+
+/* upgrades and machine skins leave room to watch the desk */
+#app.desk .sheet{height:min(45vh,430px)}
+.tags .win{background:#cfeedd;color:#06492a}
