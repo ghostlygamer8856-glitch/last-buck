@@ -26,7 +26,7 @@ export const TICKETS = [
   { id:"sevens", name:"Lucky 7s", lv:2, mode:"sevens", bg:["#e5202e","#8a0717"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"seven", tag:"Every 7 wins. 77 pays double", foil:"#d5d9e2" },
   { id:"dice", name:"Snake Eyes", lv:2, mode:"dice", bg:["#f4f0e6","#c9bfa6"], ink:"#1a1220", pop:"#e5202e", font:"Bungee", icon:"die", tag:"Roll a 7 or an 11 to win", foil:"#aeb6c4" },
   { id:"bingo", name:"Bingo Night", lv:2, mode:"bingo", bg:["#5a6bff","#2a2f9e"], ink:"#ffffff", pop:"#ffd21f", font:"Luckiest Guy", icon:"ball", tag:"Four in a line wins", foil:"#c4ccf0" },
-  { id:"cherry", name:"Cherry Bomb", lv:4, mode:"bomb", bg:["#2b2b33","#0d0d12"], ink:"#ff5a6a", pop:"#ffffff", font:"Bungee", icon:"bomb", tag:"Dodge 3 bombs. Sell after 4", foil:"#b9bdc9" },
+  { id:"cherry", name:"Cherry Bomb", lv:4, mode:"bomb", bg:["#2b2b33","#0d0d12"], ink:"#ff5a6a", pop:"#ffffff", font:"Bungee", icon:"bomb", tag:"Dodge 3 bombs. Sell after 3", foil:"#b9bdc9" },
   { id:"poker", name:"Poker Face", lv:4, mode:"poker", bg:["#0f7a4a","#06402a"], ink:"#ffffff", pop:"#ffd21f", font:"Rye", icon:"spade", tag:"Make a pair or better", foil:"#a9c9b6" },
   { id:"party", name:"Pizza Party", lv:4, mode:"collect", bg:["#ff7a2f","#b8340f"], ink:"#fff6de", pop:"#ffe14a", font:"Luckiest Guy", icon:"pizza", tag:"Find 3 or more slices", foil:"#e6d2b8" },
   { id:"cow", name:"Cash Cow", lv:5, mode:"find", bg:["#4fc3f7","#1f7fc2"], ink:"#ffffff", pop:"#ffef5e", font:"Luckiest Guy", icon:"cow", tag:"Every cow pays its prize", foil:"#dfe3ea" },
@@ -67,7 +67,7 @@ export const TICKETS = [
   { id:"photo", name:"Photo Finish", lv:6, mode:"sum", bg:["#2b3a5c","#0f1629"], ink:"#ffffff", pop:"#ffcf3a", font:"Bungee", icon:"star", tag:"Your total beats theirs, you win", foil:"#aab6cc" },
   { id:"trifecta", name:"Trifecta", lv:6, mode:"code", bg:["#b3282d","#4f0a10"], ink:"#fff0d0", pop:"#ffcf3a", font:"Rye", icon:"crown", tag:"Match a printed code to win", foil:"#d6b8b0" },
   { id:"longshot", name:"Long Shot", lv:6, mode:"match9", bg:["#5b2f8f","#1f0a3d"], ink:"#ffffff", pop:"#9dff2e", font:"Bungee", icon:"horse", tag:"Match 3 of 9", foil:"#b7a6cf" },
-  { id:"balloon", name:"Pop Goes It", lv:8, mode:"bomb", bg:["#ff6fb0","#7a2fd0"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"balloon", tag:"Dodge 3 bombs. Sell after 4", foil:"#e0c4e4" },
+  { id:"balloon", name:"Pop Goes It", lv:8, mode:"bomb", bg:["#ff6fb0","#7a2fd0"], ink:"#ffffff", pop:"#fff27a", font:"Luckiest Guy", icon:"balloon", tag:"Dodge 3 bombs. Sell after 3", foil:"#e0c4e4" },
   { id:"duck", name:"Lucky Duck", lv:8, mode:"find", bg:["#3fb8f0","#1464b0"], ink:"#ffffff", pop:"#ffe14a", font:"Luckiest Guy", icon:"duck", tag:"Every duck pays its prize", foil:"#c6def0" },
   { id:"striker", name:"High Striker", lv:8, mode:"streak", bg:["#e5202e","#8a1220"], ink:"#ffffff", pop:"#ffe14a", font:"Rye", icon:"bell", tag:"Bells from the bottom up", foil:"#dcc0b8" },
   { id:"keno", name:"Sunset Keno", lv:9, mode:"keno", bg:["#ff7a4a","#7a1f6a"], ink:"#ffffff", pop:"#ffe14a", font:"Bungee", icon:"sun", tag:"Match 2 or more draws", foil:"#e0bcb4" },
@@ -217,8 +217,8 @@ export function wipe(){ S=D(); try{ localStorage.removeItem(KEY);}catch(e){} }
 /* ---------- formulas ---------- */
 export const U = id => S.upg[id]||0;
 export const P = id => S.perks[id]||0;
-const LUCKY=.003; // how much each luck level leans the prizes toward the big ones
-export function winP(l){ return .24+.11*(1-Math.exp(-l/16)); }
+const LUCKY=.006; // how much each luck level leans the prizes toward the big ones
+export function winP(l){ return .28+.0055*Math.min(l,40); }
 export function goldP(l){ return .01+.01*l; }
 export function sharpAt(l){ return Math.max(.9,.95-.003*l); }
 export function power(l){ return 1.24**l; }
